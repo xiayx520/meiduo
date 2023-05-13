@@ -25,7 +25,7 @@ SECRET_KEY = 'sx#hbz@+l$08%1t2nq(xo_@(38ju@+g^no7k+d4f&n^&o!%$y9'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['127.0.0.1', '192.168.88.130', ]
+ALLOWED_HOSTS = ['127.0.0.1', '192.168.88.130', 'www.meiduo.site', ]
 
 
 # Application definition
