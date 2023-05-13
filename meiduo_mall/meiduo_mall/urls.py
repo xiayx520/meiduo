@@ -14,8 +14,9 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 from django.http import HttpResponse
+
 
 def log(request):
     # 导入模块
@@ -29,7 +30,9 @@ def log(request):
     logger.error('测试logging模块error')
     return HttpResponse('log')
 
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('log/', log),
+    path('', include('apps.users.urls')),
 ]
