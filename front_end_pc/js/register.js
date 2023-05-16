@@ -61,7 +61,7 @@ var vm = new Vue({
                 })
                     .then(response => {
                         if (response.data.count > 0) {
-                            this.error_name_message = '用户名已存在';
+                            this.error_name_message = '用户名已存在哦';
                             this.error_name = true;
                         } else {
                             this.error_name = false;
@@ -94,7 +94,7 @@ var vm = new Vue({
             if (re.test(this.mobile)) {
                 this.error_phone = false;
             } else {
-                this.error_phone_message = '您输入的手机号格式不正确';
+                this.error_phone_message = '您输入的手机号格式有误哦';
                 this.error_phone = true;
             }
             if (this.error_phone == false) {
@@ -105,7 +105,7 @@ var vm = new Vue({
                 })
                     .then(response => {
                         if (response.data.count > 0) {
-                            this.error_phone_message = '手机号已存在';
+                            this.error_phone_message = '亲,手机号已存在';
                             this.error_phone = true;
                         } else {
                             this.error_phone = false;

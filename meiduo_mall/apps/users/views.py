@@ -1,3 +1,4 @@
+import json
 import re
 
 from django.shortcuts import render
@@ -46,5 +47,99 @@ class UsernameCountView(View):
         count = User.objects.filter(username=username).count()
         # 3.返回响应
         return JsonResponse({'code': 0, 'count': count, 'errmsg': 'ok'})
+
+class MobileCountView(View):
+    """判断手机号是否重复注册"""
+
+    def get(self, request, mobile):
+        """
+        :param request: 请求对象
+        :param mobile: 手机号
+        :return: JSON
+        """
+        count = User.objects.filter(mobile=mobile).count()
+        return JsonResponse({'code': 0, 'count': count, 'errmsg': 'ok'})
+'''
+前端:
+    当用户输入用户名，密码，确认密码，手机号，是否同意协议之后，会点击注册按钮
+    前端会发送axios请求
+后端:
+    请求:     接收请求(JSON)。 获取数据
+    业务逻辑:   验证数据。数据入库
+    响应:     JSON{'code' :0,'errmsg':'ok'}
+    0 成功   400失败
+    路由:     POST     register/
+    步骤:
+        1.接收请求(POST------JSON)
+        2.获取数据
+        3.验证数据
+            3.1用户名，密码，确认密码，手机号，是否同意协议
+            3.2用户名不能重复
+            3.3密码满足规则
+            3.4确认密码和密码一致
+            3.5手机号满足规则
+            3.6需要同意协议
+        4.数据入库
+        5.返回响应
+'''
+class RegisterView(View):
+
+    def post(self, request):
+        # 1.接收请求(POST - -----JSON)
+        body_bytes = request.body
+        body_str = body_bytes.decode()
+        body_dict = json.loads(body_str)
+        # 2.获取数据
+        username = body_dict.get('username')
+        password = body_dict.get('password')
+        password2 = body_dict.get('password2')
+        mobile = body_dict.get('mobile')
+        allow = body_dict.get('allow')
+        # 3.验证数据
+        #     3.1用户名，密码，确认密码，手机号，是否同意协议
+        if not all([username, password, password2, mobile, allow]):
+            return JsonResponse({'code': 400, 'errmsg': "参数不全"})
+        #     3.2用户名不能重复
+        if not re.match('[a-zA-Z0-9_-]{5,20}', username):
+            return JsonResponse({'code': 400, 'errmsg': "用户名不满足规则"})
+        #     3.3密码满足规则
+        if not re.match('(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}', password):
+            return JsonResponse({'code': 400, 'errmsg': "密码需要大小写字母和数字组成"})
+        #     3.4确认密码和密码一致
+        if password2 != password:
+            return JsonResponse({'code': 400, 'errmsg': "两次密码不一致"})
+        #     3.5手机号满足规则
+        if not re.match('(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}', mobile):
+            return JsonResponse({'code': 400, 'errmsg': "手机号不满足规则"})
+        #     3.6需要同意协议
+        if allow != True:
+            return JsonResponse({'code': 400, 'errmsg': "没有同意协议"})
+        # 4.数据入库
+        # user = User(username=username, password=password, mobile=mobile)
+        # user.save()
+        #
+        # User.objects.create(username=username, password=password, mobile=mobile)
+        # 以上两种方式都是可以入库的，但是密码没有加密
+        user = User.objects.create_user(username=username, password=password, mobile=mobile)
+
+        # 5.返回响应
+        return JsonResponse({'code': 0, 'errmsg': "ok"})
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
