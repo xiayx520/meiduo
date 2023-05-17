@@ -15,3 +15,14 @@ class MobileConverter:
     def to_python(self, value):
         # to_python：将匹配结果传递到视图内部时使用
         return value
+
+class UUIDConverter:
+    # 定义UUID的正则表达式
+    regex = '[\w-]+'
+
+    def to_python(self, value):
+        # to_python：将匹配结果传递到视图内部时使用
+        return value
+
+
+

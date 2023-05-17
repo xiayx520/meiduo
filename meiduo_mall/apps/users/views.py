@@ -120,12 +120,25 @@ class RegisterView(View):
         #
         # User.objects.create(username=username, password=password, mobile=mobile)
         # 以上两种方式都是可以入库的，但是密码没有加密
+        # 密码加密
         user = User.objects.create_user(username=username, password=password, mobile=mobile)
+
+        # 如何设置session信息
+        # request.session['user_id'] = user.id
+
+        # 系统提供状态保持的方法
+        from django.contrib.auth import login
+        # request, user
+        # 状态保持--登陆用户的状态的保持
+        # user 已经登陆的用户的信息
+        login(request, user)
 
         # 5.返回响应
         return JsonResponse({'code': 0, 'errmsg': "ok"})
 
-
+# 状态保持  1.（注册自动登入） 2.注册跳转登入页面
+# 两种方式1.Cookie
+        # 2.Session
 
 
 
