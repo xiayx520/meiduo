@@ -117,14 +117,15 @@ var vm = new Vue({
             }
         },
         // 检查图片验证码
-		check_image_code: function (){
-			if(!this.image_code) {
-				this.error_image_code_message = '请填写图片验证码';
-				this.error_image_code = true;
-			} else {
-				this.error_image_code = false;
-			}
-		},
+	check_image_code: function (){
+		if(!this.image_code) {
+			this.error_image_code_message = '请填写图片验证码';
+			this.error_image_code = true;
+		} else {
+			this.error_image_code = false;
+		}
+	},
+	// 检查短信验证码
         check_sms_code: function () {
             if (!this.sms_code) {
                 this.error_sms_code_message = '请填写短信验证码';
@@ -163,6 +164,15 @@ var vm = new Vue({
                 withCredentials:true,
             })
                 .then(response => {
+                    if(response.data.code == 402){
+                    	this.error_sms_code_message = response.data.errmsg;
+                    	this.error_sms_code = true;
+                    	return;
+                    }else if(response.data.code == 401){
+                    	this.error_image_code_message = response.data.errmsg;
+                    	this.error_image_code = true;
+                    	return;
+                    }
                     // 表示后端发送短信成功
                     // 倒计时60秒，60秒后允许用户再次点击发送短信验证码的按钮
                     var num = 60;
