@@ -95,6 +95,8 @@ class RegisterView(View):
         password2 = body_dict.get('password2')
         mobile = body_dict.get('mobile')
         allow = body_dict.get('allow')
+        # 接收短信验证码参数
+        sms_code = body_dict.get('sms_code')
         # 3.验证数据
         #     3.1用户名，密码，确认密码，手机号，是否同意协议
         if not all([username, password, password2, mobile, allow]):
@@ -114,6 +116,23 @@ class RegisterView(View):
         #     3.6需要同意协议
         if allow != True:
             return JsonResponse({'code': 400, 'errmsg': "没有同意协议"})
+
+
+
+        # 判断短信验证码是否正确：跟图形验证码的验证一样的逻辑
+        # 提取服务端存储的短信验证码：以前怎么存储，现在就怎么提取
+        from django_redis import get_redis_connection
+        redis_cli = get_redis_connection('code')
+        redis_sms_code = redis_cli.get('sms_%s' % mobile)  # sms_code_server是bytes
+        # 判断短信验证码是否过期
+        if redis_sms_code is None:
+            return JsonResponse({'code': 400, 'errmsg': '短信验证码失效'})
+        # 对比用户输入的和服务端存储的短信验证码是否一致
+        if sms_code != redis_sms_code.decode():
+            return JsonResponse({'code': 400, 'errmsg': '短信验证码有误'})
+
+
+
         # 4.数据入库
         # user = User(username=username, password=password, mobile=mobile)
         # user.save()

@@ -94,6 +94,7 @@ sms_codes/19869854559/?image_code=kjkh&image_code_id=5cafcab1-3e3d-47fa-86d9-17b
 
 
 class SmsCodeView(View):
+    """短信验证码"""
     def get(self, request, mobile):
         # 1.获取请求参数
         image_code = request.GET.get('image_code')
@@ -122,6 +123,3 @@ class SmsCodeView(View):
         CCP().send_template_sms(mobile, [sms_code, 5], 1)
         # 7.返回响应
         return JsonResponse({'code': 0, 'errmsg': '发送短信成功'})
-
-
-
