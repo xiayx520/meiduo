@@ -133,8 +133,12 @@ class SmsCodeView(View):
         # # 添加一个标记，有效期为90秒
         # redis_cli.setex("send_flag_%s" % mobile, 90, 1)
         # 6.发送短信验证码
-        from libs.yuntongxun.sms import CCP
-        CCP().send_template_sms(mobile, [sms_code, 5], 1)
+        # from libs.yuntongxun.sms import CCP
+        # CCP().send_template_sms(mobile, [sms_code, 5], 1)
+        # celery 异步发送短信验证码
+        from celery_tasks.sms.tasks import celery_send_sms_code
+        # delay 的参数等同于 任务（函数）的参数
+        celery_send_sms_code.delay(mobile, sms_code)
         # 7.返回响应
         return JsonResponse({'code': 0, 'errmsg': '发送短信成功'})
 
