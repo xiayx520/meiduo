@@ -191,6 +191,15 @@ class LoginView(View):
         # 2.验证数据
         if not all([username, password]):
             return JsonResponse({'code': 400, 'errmsg': '参数不全'})
+
+        # 确定 我们是根据手机号还是根据用户名进行查询
+        # 修改User.USERNAME_FIELD 字段
+        # authenticate就是根据USERNAME_FIELD来查询
+        if re.match('(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}', username):
+            User.USERNAME_FIELD = 'mobile'
+        else:
+            User.USERNAME_FIELD = 'username'
+
         # 3.验证用户名和密码是否正确
         # 通过模型根据用户名来查询
         # User.objects.get(username=username)
