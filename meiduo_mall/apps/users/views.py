@@ -217,11 +217,15 @@ class LoginView(View):
         if remembered:
             # 记住登陆   None代表2周过期
             request.session.set_expiry(None)
-        # 6.返回响应
+
         else:
             # 不记住登陆  浏览器关闭 即过期
             request.session.set_expiry(0)
-        return JsonResponse({'code': 0, 'errmsg': '登入成功'})
+        # 6.返回响应
+        response = JsonResponse({'code': 0, 'errmsg': '登入成功'})
+        # 首页显示用户信息
+        response.set_cookie('username', username)
+        return response
 
 
 
