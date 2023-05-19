@@ -163,6 +163,57 @@ class RegisterView(View):
 
 
 
+"""
+前端：
+        当用户把用户名和密码输入完成之后，会点击登录按钮。这个时候前端应该发送一个axios请求
+后端:
+        请求:           接收数据 ，验证数据
+        业务逻辑:       验证用户名和密码是否正确 ，session
+        响应:             返回JSON数据 θ成功。400 失败
+           POST                    /login/
+步骤:
+    1.接收数据
+    2.验证数据
+    3.验证用户名和密码是否正确
+    4.session
+    5.判断是否记住登录
+    6.返回响应
+"""
+
+class LoginView(View):
+
+    def post(self, request):
+        # 1.接收数据
+        data = json.loads(request.body.decode())
+        username = data.get('username')
+        password = data.get('password')
+        remembered = data.get('remembered')
+        # 2.验证数据
+        if not all([username, password]):
+            return JsonResponse({'code': 400, 'errmsg': '参数不全'})
+        # 3.验证用户名和密码是否正确
+        # 通过模型根据用户名来查询
+        # User.objects.get(username=username)
+        # 方式2
+        from django.contrib.auth import authenticate
+        # authenticate 传递用户名和参数
+        # 如果用户名和密码正确，返回User信息，否则放回空
+        user = authenticate(username=username, password=password)
+        if user is None:
+            return JsonResponse({'code': 400, 'errmsg': '账号或密码错误'})
+        # 4.session
+        from django.contrib.auth import login
+        login(request, user)
+        # 5.判断是否记住登录
+        if remembered:
+            # 记住登陆   None代表2周过期
+            request.session.set_expiry(None)
+        # 6.返回响应
+        else:
+            # 不记住登陆  浏览器关闭 即过期
+            request.session.set_expiry(0)
+        return JsonResponse({'code': 0, 'errmsg': '登入成功'})
+
 
 
 
