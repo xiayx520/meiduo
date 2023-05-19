@@ -121,10 +121,17 @@ class SmsCodeView(View):
         # 4.生成短信验证码
         from random import randint
         sms_code = '%04d' % randint(0, 9999)
-        # 5.保存短信验证码
-        redis_cli.setex('sms_%s' % mobile, 300, sms_code)
-        # 添加一个标记，有效期为90秒
-        redis_cli.setex("send_flag_%s" % mobile, 90, 1)
+        # 1.创建Redis管道
+        pipeline = redis_cli.pipeline()
+        # 2.将Redis请求添加到队列
+        pipeline.setex('sms_%s' % mobile, 300, sms_code)
+        pipeline.setex("send_flag_%s" % mobile, 90, 1)
+        # 3.执行请求
+        pipeline.execute()
+        # # 5.保存短信验证码
+        # redis_cli.setex('sms_%s' % mobile, 300, sms_code)
+        # # 添加一个标记，有效期为90秒
+        # redis_cli.setex("send_flag_%s" % mobile, 90, 1)
         # 6.发送短信验证码
         from libs.yuntongxun.sms import CCP
         CCP().send_template_sms(mobile, [sms_code, 5], 1)
