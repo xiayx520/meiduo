@@ -26,3 +26,44 @@ from django.shortcuts import render
     流程：
     生成用户绑定链接---获取code---获取token---获取openid---保存openid
 """
+
+"""
+生咸用户绑定链接
+前端:     当用户点击Q0登录围标的时候，前端应该发送一个axios(Ajax)请求
+后端:
+    请求
+    业务逻辑            调用QQLoginTool生成跳转链接
+    响应              返回跳转链接{"code":0,"qq_ login_ urt":"http://xx"}
+    路由              GET          qq/authorization/
+步骤
+1.生成QQLoginTool 实例对象
+2.调用对象的方法生成跳转链接
+3.返回响应
+
+
+404 路由部匹配
+405 方法不内允许（没有实现对应的方法）
+"""
+from django.views import View
+from QQLoginTool.QQtool import OAuthQQ
+from django.http import JsonResponse
+from meiduo_mall import settings
+
+
+class QQLoginURLView(View):
+
+    def get(self, request):
+        # 1.生成QQLoginTool 实例对象
+        # client_id=None,         appid
+        # client_secret=None,     appsecret
+        # redirect_uri=None,      用户同意登录后跳转的页面
+        # state=None
+        qq = OAuthQQ(client_id=settings.QQ_CLIENT_ID,
+                     client_secret=settings.QQ_CLIENT_SECRET,
+                     redirect_uri=settings.QQ_REDIRECT_URI,
+                     state='xxxxx')
+        # 2.调用对象的方法生成跳转链接
+        qq_login_url = qq.get_qq_url()
+        # 3.返回响应
+        return JsonResponse({'code': 0, 'errmsg': 'ok', 'login_url': qq_login_url})
+
