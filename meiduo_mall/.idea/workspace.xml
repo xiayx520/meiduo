@@ -5,8 +5,6 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="9246214f-357f-4c2c-9199-219769924b39" name="更改" comment="判断用户名是否重复的实现">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/oauth/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/oauth/urls.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/oauth/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/oauth/views.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -170,13 +168,13 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/apps/oauth/views.py</url>
-          <line>96</line>
-          <option name="timeStamp" value="15" />
+          <line>112</line>
+          <option name="timeStamp" value="17" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/apps/oauth/views.py</url>
-          <line>106</line>
-          <option name="timeStamp" value="16" />
+          <line>100</line>
+          <option name="timeStamp" value="18" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

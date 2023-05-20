@@ -90,6 +90,10 @@ class QQLoginURLView(View):
                 6.如果绑定过，则直接登录
 
 """
+from apps.oauth.models import OAuthQQUser
+from django.contrib.auth import login
+
+
 class OauthQQView(View):
 
     def get(self, request):
@@ -108,10 +112,21 @@ class OauthQQView(View):
         # 'AA84F0FAA787B2BE7E57CE27ADD6498D'
         openid = qq.get_open_id(token)
         # 4.根据openid进行判断
-        # 5.如果没有绑定过，则需要绑定
-        # 6.如果绑定过，则直接登录
-        pass
-
+        try:
+            qquser = OAuthQQUser.objects.get(openid=openid)
+        except Exception as e:
+            # 不存在
+            # 5.如果没有绑定过，则需要绑定
+            response = JsonResponse({'code': 400, 'access_token': openid})
+            return response
+        else:
+            # 6.如果绑定过，则直接登录
+            # 6.1 设置session
+            login(request, qquser.user)
+            # 6.2 设置cookie
+            response = JsonResponse({'code': 0, 'errmsg': 'ok'})
+            response.set_cookie('username', qquser.user.username)
+            return response
 
 
 
