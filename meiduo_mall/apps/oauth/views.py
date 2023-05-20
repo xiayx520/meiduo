@@ -1,3 +1,6 @@
+import json
+import re
+
 from django.shortcuts import render
 
 # Create your views here.
@@ -92,6 +95,8 @@ class QQLoginURLView(View):
 """
 from apps.oauth.models import OAuthQQUser
 from django.contrib.auth import login
+from django_redis import get_redis_connection
+from apps.users.models import User
 
 
 class OauthQQView(View):
@@ -128,7 +133,70 @@ class OauthQQView(View):
             response.set_cookie('username', qquser.user.username)
             return response
 
+    def post(self, request):
+        """美多商城用户绑定到openid"""
+        # 1.接收请求
+        data = json.loads(request.body.decode())
+        # 2.获取请求参数openid
+        mobile = data.get('mobile')
+        password = data.get('password')
+        sms_code = data.get('sms_code')
+        openid = data.get('access_token')
+        # 验证
+        if not all([mobile, password, sms_code]):
+            return JsonResponse({'code': 400, 'errmsg': '参数不全'})
+        if not re.match('(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}', mobile):
+            return JsonResponse({'code': 400, 'errmsg': '请输入正确的手机号码'})
+        if not re.match('(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}', password):
+            return JsonResponse({'code': 400, 'errmsg': '请输入8-20位的密码'})
+        # 创建 redis 链接对象:
+        redis_cli = get_redis_connection('code')
+        # 从 redis 中获取 sms_code 值:
+        redis_sms_code = redis_cli.get('sms_%s' % mobile)
+        if redis_sms_code is None:
+            return JsonResponse({'code': 400, 'errmsg': '短信验证码过期'})
+        # 对比用户输入的和服务端存储的短信验证码是否一致
+        if sms_code != redis_sms_code.decode():
+            return JsonResponse({'code': 400, 'errmsg': '短信验证码有误'})
+        # 3.根据手机号进行用户信息的查询
+        try:
+            user = User.objects.get(mobile=mobile)
+        except Exception as e:
+            # 手机号不存在
+            # 5.查询到用户手机号没有注册。我们就创建一个user信息。然后再绑定
+            user = User.objects.create_user(username=mobile, mobile=mobile, password=password)
+        else:
+            # 手机号存在
+            # 4.查询到用户手机号已经注册了 判断密码是否正确。密码正确就可以直接保存(绑定)用户 和openid信息
+            if not user.check_password(password):
+                return JsonResponse({'code': 400, 'errmsg': '账号或者密码错误'})
+        OAuthQQUser.objects.create(user=user, openid=openid)
+        # 6.完成状态保持
+        login(request, user)
+        response = JsonResponse({'code': 0, 'errmsg': 'ok'})
+        response.set_cookie('username', user.username)
+        # 7.返回响应
+        return response
 
+"""
+需求：     绑定账号信息
+        QQ(openid)和美多的账号信息
+前端: 当用户输入手机号，密码，短信验证码之后就发送axios请求。请求需要携带mobile, password, sms_ code, access_ token(openid)
+后端:
+    请求:         接收请求，获取请求参数
+    业务逻辑:       绑定， 完成状态保持
+    响应:         返回code=θ跳转到首页
+    路由:         POST oauth_callback/
+步骤:
+        1.接收请求
+        2.获取请求参数openid
+        3.根据手机号进行用户信息的查询
+        4.查询到用户手机号已经注册了 判断密码是否正确。密码正确就可以直接保存(绑定)用户 和openid信息
+        5.查询到用户手机号没有注册。我们就创建一个user信息。然后再绑定
+        6.完成状态保持
+        7.返回响应
+
+"""
 
 
 

@@ -125,7 +125,17 @@ var vm = new Vue({
                     responseType: 'json',
                     withCredentials:true,
                 })
+                
                 .then(response => {
+                    if(response.data.code == 402){
+                    	this.error_sms_code_message = response.data.errmsg;
+                    	this.error_sms_code = true;
+                    	return;
+                    }else if(response.data.code == 401){
+                    	this.error_image_code_message = response.data.errmsg;
+                    	this.error_image_code = true;
+                    	return;
+                    }
                     // 表示后端发送短信成功
                     // 倒计时60秒，60秒后允许用户再次点击发送短信验证码的按钮
                     var num = 60;
