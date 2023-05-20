@@ -243,8 +243,18 @@ class LogoutView(View):
         response.delete_cookie('username')
         return response
 
+# 用户中心,必须是登陆的用户
+"""
+LoginRequiredMixin 未登录的用户返回的 重定向  不是json数据
+我们需要 json数据
+"""
+from utils.views import LoginRequiredJSONMixin
 
 
+class CenterView(LoginRequiredJSONMixin, View):
+    def get(self, request):
+
+        return JsonResponse({'code': 0, 'errmsg': 'ok'})
 
 
 
