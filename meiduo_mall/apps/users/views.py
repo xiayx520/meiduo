@@ -227,6 +227,21 @@ class LoginView(View):
         response.set_cookie('username', username)
         return response
 
+"""
+前端    当用户点击退出按钮  前端发送一个axios delete请求
+后端     请求
+        业务逻辑        退出
+        响应           返回json数据  
+"""
+from django.contrib.auth import logout
+
+
+class LogoutView(View):
+    def delete(self, request):
+        logout(request)
+        response = JsonResponse({'code': 0, 'errmsg': '成功退出'})
+        response.delete_cookie('username')
+        return response
 
 
 
