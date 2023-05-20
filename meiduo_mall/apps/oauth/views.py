@@ -67,3 +67,55 @@ class QQLoginURLView(View):
         # 3.返回响应
         return JsonResponse({'code': 0, 'errmsg': 'ok', 'login_url': qq_login_url})
 
+
+"""
+
+需求:         获取code, 通过code换取token，再通过token换取openid
+前端:
+                应该获取用户同意登录的code。把这个code发送给后端
+后端:
+        请求.         获取code
+        业务逻辑      通过code换取token，再通过token换取openid
+                    根据openid进行判断
+                    如果没有绑定过，则需要绑定
+                    如果绑定过，则直接登录
+        响应.
+        路由          GET         oauth_callback/?code =Xxxxx
+    步骤
+                1.获取Code
+                2.通过code换取token
+                3.再通过token换取openid
+                4.根据openid进行判断
+                5.如果没有绑定过，则需要绑定
+                6.如果绑定过，则直接登录
+
+"""
+class OauthQQView(View):
+
+    def get(self, request):
+        # 1.获取Code
+        code = request.GET.get('code')
+        if code is None:
+            return JsonResponse({'code': 0, 'errmsg': '缺少code'})
+        # 2.通过code换取token
+        qq = OAuthQQ(client_id=settings.QQ_CLIENT_ID,
+                     client_secret=settings.QQ_CLIENT_SECRET,
+                     redirect_uri=settings.QQ_REDIRECT_URI,
+                     state='xxxxx')
+        # 'C9B3ECE0409B51BF6B1904AD965586C1'
+        token = qq.get_access_token(code)
+        # 3.再通过token换取openid
+        # 'AA84F0FAA787B2BE7E57CE27ADD6498D'
+        openid = qq.get_open_id(token)
+        # 4.根据openid进行判断
+        # 5.如果没有绑定过，则需要绑定
+        # 6.如果绑定过，则直接登录
+        pass
+
+
+
+
+
+
+
+
