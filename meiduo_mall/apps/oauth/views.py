@@ -3,6 +3,8 @@ import re
 
 from django.shortcuts import render
 
+from apps.oauth.utils import generic_open
+
 # Create your views here.
 """
 第三方登录的步骤
@@ -122,7 +124,9 @@ class OauthQQView(View):
         except Exception as e:
             # 不存在
             # 5.如果没有绑定过，则需要绑定
-            response = JsonResponse({'code': 400, 'access_token': openid})
+
+            access_token = generic_open(openid)
+            response = JsonResponse({'code': 400, 'access_token': access_token})
             return response
         else:
             # 6.如果绑定过，则直接登录
@@ -141,7 +145,7 @@ class OauthQQView(View):
         mobile = data.get('mobile')
         password = data.get('password')
         sms_code = data.get('sms_code')
-        openid = data.get('access_token')
+        access_token = data.get('access_token')
         # 验证
         if not all([mobile, password, sms_code]):
             return JsonResponse({'code': 400, 'errmsg': '参数不全'})
@@ -158,6 +162,12 @@ class OauthQQView(View):
         # 对比用户输入的和服务端存储的短信验证码是否一致
         if sms_code != redis_sms_code.decode():
             return JsonResponse({'code': 400, 'errmsg': '短信验证码有误'})
+
+        # 添加对access-token的解密
+        from apps.oauth.utils import check_access_token
+        openid = check_access_token(access_token)
+        if openid is None:
+            return JsonResponse({'code': 400, 'errmsg': '参数缺失'})
         # 3.根据手机号进行用户信息的查询
         try:
             user = User.objects.get(mobile=mobile)
@@ -197,6 +207,10 @@ class OauthQQView(View):
         7.返回响应
 
 """
+
+
+
+
 
 
 

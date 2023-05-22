@@ -5,7 +5,6 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="9246214f-357f-4c2c-9199-219769924b39" name="更改" comment="判断用户名是否重复的实现">
-      <change beforePath="$PROJECT_DIR$/../front_end_pc/js/oauth_callback.js" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/js/oauth_callback.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/oauth/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/oauth/views.py" afterDir="false" />
     </list>
@@ -170,17 +169,17 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/apps/oauth/views.py</url>
-          <line>137</line>
+          <line>142</line>
           <option name="timeStamp" value="19" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/apps/oauth/views.py</url>
-          <line>105</line>
+          <line>107</line>
           <option name="timeStamp" value="20" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/apps/oauth/views.py</url>
-          <line>117</line>
+          <line>119</line>
           <option name="timeStamp" value="21" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -188,7 +187,24 @@
           <line>99</line>
           <option name="timeStamp" value="23" />
         </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/apps/oauth/utils.py</url>
+          <line>12</line>
+          <option name="timeStamp" value="24" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/apps/oauth/utils.py</url>
+          <line>20</line>
+          <option name="timeStamp" value="25" />
+        </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
+    <watches-manager>
+      <configuration name="PythonConfigurationType">
+        <watch expression="access_token" language="Python" />
+        <watch expression="result.get('openid')" language="Python" />
+        <watch expression="openid" language="Python" />
+      </configuration>
+    </watches-manager>
   </component>
 </project>
