@@ -299,7 +299,25 @@ class EmailView(LoginRequiredJSONMixin, View):
         user.email = email
         user.save()
         # 4.发送一封激活邮件
-
+            # 4.1设置邮件服务器 如 qq邮件
+            # 4.2设置邮件的配置子信息，让django的哪个类来发送邮件
+            # 4.3调用send_mail方法
+        from django.core.mail import send_mail
+        # subject, 主题
+        subject = '美多商城邮箱验证'
+        # message, 邮件内容,
+        message = ''
+        # 如果是html使用html_message
+        html_message = "尊敬的用户您好！感谢您使用美多商城。<a href='https://www.baidu.com'>点击激活</a>"
+        # from_email, 发件人
+        from_email = '美多商城<xiayuxuan521@vip.qq.com>'
+        # recipient_list, 收件人列表
+        recipient_list = ['2583588328@qq.com', ]
+        send_mail(subject=subject,
+                  message=message,
+                  from_email=from_email,
+                  recipient_list=recipient_list,
+                  html_message=html_message)
         # 5.返回响应
         return JsonResponse({'code': 0, 'errmsg': 'ok'})
 
