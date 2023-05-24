@@ -308,7 +308,10 @@ class EmailView(LoginRequiredJSONMixin, View):
         # message, 邮件内容,
         message = ''
         # 如果是html使用html_message
-        html_message = "尊敬的用户您好！感谢您使用美多商城。<a href='https://www.baidu.com'>点击激活</a>"
+        # 对a标签的连接数据进行加密处理
+        from apps.users.utils import generic_email_verify_token
+        token = generic_email_verify_token(request.user.id)
+        html_message = "尊敬的用户您好！感谢您使用美多商城。<a href='https://www.baidu.com/?token=%s'>点击激活</a>" % token
         # from_email, 发件人
         from_email = '美多商城<xiayuxuan521@vip.qq.com>'
         # recipient_list, 收件人列表
