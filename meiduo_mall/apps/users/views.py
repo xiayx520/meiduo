@@ -319,7 +319,7 @@ class EmailView(LoginRequiredJSONMixin, View):
         # from_email, 发件人
         from_email = '美多商城<xiayuxuan521@vip.qq.com>'
         # recipient_list, 收件人列表
-        recipient_list = ['2583588328@qq.com', ]
+        recipient_list = [email, ]
         # send_mail(subject=subject,
         #           message=message,
         #           from_email=from_email,
