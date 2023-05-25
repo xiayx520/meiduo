@@ -46,7 +46,9 @@
                     withCredentials:true,
                 })
                     .then(response => {
-                        this.success = true;
+                    if(response.data.code == 400){
+                        this.success = false;
+                    }
                     })
                     .catch(error => {
                         this.success = false;
