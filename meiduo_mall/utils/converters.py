@@ -25,4 +25,18 @@ class UUIDConverter:
         return value
 
 
+class AreaIDConverter:
+
+    regex = '[1-9]\d+'
+
+
+    def to_python(self, value):
+
+        return value
+
+
+
+
+
+
 
