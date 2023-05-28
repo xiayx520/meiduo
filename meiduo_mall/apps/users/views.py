@@ -381,6 +381,116 @@ class EmailVerifyView(View):
 
 
 
+"""
+请求
+业务逻辑（增删改查）
+响应
+
+
+增(注册)
+    1.接收数据
+    2.验证数据
+    3.数据入库
+    4.返回响应
+删
+    1.查询到指定记录
+    2.删除数据(物理删除，逻辑删除)
+    3.返回响应
+改(个人的邮箱 )
+    1.查询指定的记录.
+    2.接收数据
+    3.验证数据
+    4.数据更新
+    5.返回响应
+查(个人 中心的数据展示，省市区)
+    1.查询指定数据
+    2.将对象数据转换为字典数据
+    3.返回响应
+ """
+
+
+"""
+需求:              新增地址
+前端:             当用户填写完成地址信息后，前端应该发送一个axios请求，会携带相关信息(POST--body)
+后端:
+    请求:         接收请求，获取参数,验证参数
+    业务逻辑:       数据入库
+    响应:         返回响应
+    路由:         POST            /addresses/create/
+    步骤:
+                    # 1.接收请求
+                    # 2.获取参数，验证参数
+                    # 3.数据入库.
+                    # 4.返回响应
+"""
+from apps.users.models import Address
+
+
+class AddressCreateView(LoginRequiredJSONMixin, View):
+
+    def post(self, request):
+        # 1.接收请求
+        data = json.loads(request.body.decode())
+        receiver = data.get('receiver')
+        province_id = data.get('province_id')
+        city_id = data.get('city_id')
+        district_id = data.get('district_id')
+        place = data.get('place')
+        mobile = data.get('mobile')
+        tel = data.get('tel')
+        email = data.get('email')
+
+        user = request.user
+        # 2.获取参数，验证参数
+        # 2.1 验证必传参数
+        if not all([receiver, province_id, city_id, district_id, place, mobile]):
+            return JsonResponse({'code': '400', 'errmsg': '缺少必传参数'})
+        # 2.2 验证省市区的id是否正确
+        # 2.3 详细地址的长度
+        # 2.4 手机号
+        if not re.match('(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}', mobile):
+            return JsonResponse({'code': '400', 'errmsg': '参数mobile有误'})
+        # 2.5 固定电话
+        if tel:
+            if not re.match('^(0[0-9]{2,3}-)?([2-9][0-9]{6,7})+(-[0-9]{1,4})?$', tel):
+                return JsonResponse({'code': '400', 'errmsg': '参数tel有误'})
+        # 2.6 邮箱
+        if email:
+            if not re.match('^[a-z0-9][\w\.\-]*@[a-z0-9\-]+(\.[a-z]{2,5}){1,2}$', email):
+                return JsonResponse({'code': '400', 'errmsg': '参数email有误'})
+        # 3.数据入库
+        address = Address.objects.create(
+            user=request.user,
+            title=receiver,
+            receiver=receiver,
+            province_id=province_id,
+            city_id=city_id,
+            district_id=district_id,
+            place=place,
+            mobile=mobile,
+            tel=tel,
+            email=email,
+        )
+        # 新增地址成功，将新增的地址响应给前端实现局部刷新
+        address_dict = {
+            'id': address.id,
+            'title': address.title,
+            "receiver": address.receiver,
+            "province": address.province.name,
+            "city": address.city.name,
+            "district": address.district.name,
+            "place": address.place,
+            "mobile": address.mobile,
+            "tel": address.tel,
+            "email": address.email
+        }
+        # 4.返回响应
+        return JsonResponse({'code': '0', 'errmsg': 'ok', 'address': address_dict})
+
+
+
+
+
 
 
 
