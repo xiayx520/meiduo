@@ -133,7 +133,7 @@ STATIC_URL = '/static/'
 
 # 配置Redis数据库
 CACHES = {
-    "default": { # 默认
+    "default": { # 省市区信息
         "BACKEND": "django_redis.cache.RedisCache",
         "LOCATION": "redis://127.0.0.1:6379/0",
         "OPTIONS": {
