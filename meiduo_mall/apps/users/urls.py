@@ -1,7 +1,7 @@
 from django.urls import path
 from apps.users.views import UsernameCountView, RegisterView, MobileCountView
 from apps.users.views import LoginView, LogoutView, CenterView, EmailView, EmailVerifyView, AddressCreateView
-
+from apps.users.views import AddressView
 urlpatterns = [
     path('usernames/<username:username>/count/', UsernameCountView.as_view()),
     path('mobiles/<mobile:mobile>/count/', MobileCountView.as_view()),
@@ -12,5 +12,6 @@ urlpatterns = [
     path('emails/', EmailView.as_view()),
     path('emails/verification/', EmailVerifyView.as_view()),
     path('addresses/create/', AddressCreateView.as_view()),
+    path('addresses/', AddressView.as_view()),
 
 ]
