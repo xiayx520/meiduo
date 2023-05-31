@@ -229,7 +229,20 @@
           <line>495</line>
           <option name="timeStamp" value="37" />
         </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/apps/users/views.py</url>
+          <line>524</line>
+          <option name="timeStamp" value="38" />
+        </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
+    <watches-manager>
+      <configuration name="PythonConfigurationType">
+        <watch expression="addresses.id" language="Python" />
+        <watch expression="addresses.province.name" language="Python" />
+        <watch expression="user" language="Python" />
+        <watch expression="province_id" language="Python" />
+      </configuration>
+    </watches-manager>
   </component>
 </project>

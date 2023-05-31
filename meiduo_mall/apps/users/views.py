@@ -516,6 +516,72 @@ class AddressView(LoginRequiredJSONMixin, View):
 
 
 
+# 修改地址前后端逻辑
+class UpdateDestroyAddressView(LoginRequiredJSONMixin, View):
+
+    def put(self, request, address_id):
+        # 1.查询指定的记录
+        try:
+            address = Address.objects.filter(id=address_id)
+        except Exception as e:
+            return JsonResponse({'code': 400, 'errmsg': '没有该数据'})
+        # 2.接收数据
+        data = json.loads(request.body.decode())
+        receiver = data.get('receiver')
+        province_id = data.get('province_id')
+        city_id = data.get('city_id')
+        district_id = data.get('district_id')
+        place = data.get('place')
+        mobile = data.get('mobile')
+        tel = data.get('tel')
+        email = data.get('email')
+        # 3.验证数据
+        # 3.1 验证必传参数
+        if not all([receiver, province_id, city_id, district_id, place, mobile]):
+            return JsonResponse({'code': '400', 'errmsg': '缺少必传参数'})
+        # 3.2 验证省市区的id是否正确
+        # 3.3 详细地址的长度
+        # 3.4 手机号
+        if not re.match('(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}', mobile):
+            return JsonResponse({'code': '400', 'errmsg': '参数mobile有误'})
+        # 3.5 固定电话
+        if tel:
+            if not re.match('^(0[0-9]{2,3}-)?([2-9][0-9]{6,7})+(-[0-9]{1,4})?$', tel):
+                return JsonResponse({'code': '400', 'errmsg': '参数tel有误'})
+        # 3.6 邮箱
+        if email:
+            if not re.match('^[a-z0-9][\w\.\-]*@[a-z0-9\-]+(\.[a-z]{2,5}){1,2}$', email):
+                return JsonResponse({'code': '400', 'errmsg': '参数email有误'})
+        # 4.数据更新
+        address.update(
+            user=request.user,
+            title=receiver,
+            receiver=receiver,
+            province_id=province_id,
+            city_id=city_id,
+            district_id=district_id,
+            place=place,
+            mobile=mobile,
+            tel=tel,
+            email=email
+        )
+        addresses = Address.objects.get(id=address_id)
+        address_dict = {
+            'id': addresses.id,
+            'title': addresses.title,
+            'receiver': addresses.receiver,
+            "province": addresses.province.name,
+            "city": addresses.city.name,
+            "district": addresses.district.name,
+            "place": addresses.place,
+            "mobile": addresses.mobile,
+            "tel": addresses.tel,
+            "email": addresses.email
+        }
+
+        # 5.返回响应
+        return JsonResponse({'code': 0, 'errmsg': 'ok', 'address': address_dict})
+
 
 
 
