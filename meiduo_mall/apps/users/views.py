@@ -596,6 +596,21 @@ class UpdateDestroyAddressView(LoginRequiredJSONMixin, View):
         return JsonResponse({'code': 0, 'errmsg': '删除地址成功'})
 
 
+class DefaultAddressView(LoginRequiredJSONMixin, View):
+
+    def put(self, request, address_id):
+        # 1.查询指定的记录
+        try:
+            address = Address.objects.get(id=address_id)
+            # 2.设置地址为默认地址
+            request.user.default_address = address
+            request.user.save()
+        except Exception as e:
+            return JsonResponse({'code': 400, 'errmsg': '设置默认地址失败'})
+
+        # 5.返回响应
+        return JsonResponse({'code': 0, 'errmsg': '设置默认地址成功'})
+
 
 
 
