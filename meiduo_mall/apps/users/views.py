@@ -582,6 +582,18 @@ class UpdateDestroyAddressView(LoginRequiredJSONMixin, View):
         # 5.返回响应
         return JsonResponse({'code': 0, 'errmsg': 'ok', 'address': address_dict})
 
+    def delete(self, request, address_id):
+        # 1.查询到指定记录
+        try:
+            address = Address.objects.get(id=address_id)
+            # 2.删除数据(物理删除，逻辑删除)
+            address.is_deleted = True
+            address.save()
+        except Exception as e:
+            return JsonResponse({'code': 400, 'errmsg': '删除地址失败'})
+
+        # 3.返回响应
+        return JsonResponse({'code': 0, 'errmsg': '删除地址成功'})
 
 
 
