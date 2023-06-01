@@ -612,6 +612,23 @@ class DefaultAddressView(LoginRequiredJSONMixin, View):
         return JsonResponse({'code': 0, 'errmsg': '设置默认地址成功'})
 
 
+class UpdateTitleAddressView(LoginRequiredJSONMixin, View):
+    def put(self, request, address_id):
+        # 1.查询指定的记录
+        try:
+            address = Address.objects.get(id=address_id)
+            # 2.接收数据
+            data = json.loads(request.body.decode())
+            title = data.get('title')
+            # 3.数据更新
+            address.title = title
+            address.save()
+        except Exception as e:
+            return JsonResponse({'code': 400, 'errmsg': '修改地址标题失败'})
+
+        # 4.返回响应
+        return JsonResponse({'code': 0, 'errmsg': '修改地址标题成功'})
+
 
 
 
