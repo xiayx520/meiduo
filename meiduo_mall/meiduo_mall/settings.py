@@ -236,8 +236,12 @@ EMAIL_HOST_USER = 'xiayuxuan521@vip.qq.com'
 # 在邮箱中设置的客户端授权密码
 EMAIL_HOST_PASSWORD = 'dkrnloligvrydiha'
 
+# 指定自定义的Django文件存储类
+DEFAULT_FILE_STORAGE = 'utils.fastdfs.storage.MyStorage'
 
-
+# FastDFS相关参数
+# FDFS_BASE_URL = 'http://192.168.88.130:8888/'
+FDFS_BASE_URL = 'http://image.meiduo.site:8888/'
 
 
 
