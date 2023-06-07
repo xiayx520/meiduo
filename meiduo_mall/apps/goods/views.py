@@ -46,3 +46,84 @@ class IndexView(View):
         # 模板使用的比较少
         return render(request, 'index.html', context)
 
+
+
+"""
+前端:
+            前端会发送一个axios请求，分类id 在路由中，
+            分页的页码(第几页数据)，每页多少条数据，排序也会传递过来
+后端:
+        请求
+                    接收参数
+        业务逻辑
+                    根据需求查询数据，将对象数据转换为字典数据
+        响应
+                    JSON
+        路由
+                    GET         /list/category_ id/skus/
+        步骤
+                1.接收参数
+                2.获取分类id
+                3.根据分类id进行分类数据的查询验证
+                4.获取面色数据
+                5.查询分类对应的sku数据，然后排序，然后分页
+                6.返回响应
+"""
+from apps.goods.models import GoodsCategory
+from django.http import JsonResponse
+from utils.goods import get_breadcrumb
+from apps.goods.models import SKU
+from django.core.paginator import Paginator
+
+
+class ListView(View):
+
+    def get(self, request, category_id):
+        # 1.接收参数
+        # 排序字段
+        ordering = request.GET.get('ordering')
+        # 每页多少条数据
+        page_size = request.GET.get('page_size')
+        # 要第几页数据
+        page = request.GET.get('page')
+        # 2.获取分类id
+
+        # 3.根据分类id进行分类数据的查询验证
+        try:
+            category = GoodsCategory.objects.get(id=category_id)
+        except Exception as e:
+            return JsonResponse({'code': 400, 'errmsg': '获取mysql数据出错'})
+        # 4.获取面包屑数据
+        breadcrumb = get_breadcrumb(category)
+        # 5.查询分类对应的sku数据，然后排序，然后分页
+        skus = SKU.objects.filter(category=category, is_launched=True).order_by(ordering)
+        # object_list, 列表数据
+        # per_page    每页数据
+        paginator = Paginator(skus, per_page=page_size)
+        # 获取指定页码的数据
+        try:
+            page_skus = paginator.page(page)
+        except Exception as e:
+            return JsonResponse({'code': 400, 'errmsg': 'page数据出错'})
+        # 获取总页数
+        page_total = paginator.num_pages
+        sku_list = []
+        # 将对象转换为字典数据
+        for sku in page_skus.object_list:
+            sku_list.append({
+                'id': sku.id,
+                'default_image_url': sku.default_image.url,
+                'name': sku.name,
+                'price': sku.price,
+            })
+
+        # 6.返回响应
+        return JsonResponse({'code': 0, 'errmsg': 'ok',
+                             'list': sku_list,
+                             'breadcrumb': breadcrumb,
+                             'count': page_total})
+
+
+
+
+
