@@ -45,6 +45,8 @@ INSTALLED_APPS = [
     'apps.contents',
     # CORS
     'corsheaders',
+    # 全文检索
+    'haystack',
 ]
 
 MIDDLEWARE = [
@@ -245,5 +247,13 @@ FDFS_BASE_URL = 'http://image.meiduo.site:8888/'
 
 
 
+# Haystack
+HAYSTACK_CONNECTIONS = {
+    'default': {
+        'ENGINE': 'haystack.backends.elasticsearch2_backend.Elasticsearch2SearchEngine',
+        'URL': 'http://192.168.88.130:9200/',  # Elasticsearch服务器ip地址，端口号固定为9200
+        'INDEX_NAME': 'meiduo_mall',  # Elasticsearch建立的索引库的名称
+    },
+}
 
 

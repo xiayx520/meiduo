@@ -141,3 +141,15 @@ class HotGoodsView(View):
             })
         return JsonResponse({'code': 0, 'errmsg': 'ok', 'hot_skus': sku_list})
 
+
+"""
+    搜索
+        1.我们不使用like
+        2.我们使用全文检索,全文检索即在指定的任意字段中进行检索查询
+        3.全文检索方案需要配合搜索引擎来实现
+        4.搜索引擎,实现全文检索的搜索引擎，首选的是Elasticsearch。
+            原理:关键词与词条的对应关系，并记录词条的位置
+            Elasticsearch 不支持对中文进行分词建立索引，
+            需要配合扩展elasticsearch-analysis-ik来实现中文分词处理。
+"""
+
