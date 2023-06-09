@@ -153,3 +153,36 @@ class HotGoodsView(View):
             需要配合扩展elasticsearch-analysis-ik来实现中文分词处理。
 """
 
+"""
+    我们/数据           <--------- -Haystack--------->      elasticsearch
+    我们是借助于haystack 来对接elasticsearch
+    所以haystack可以帮助我们查询数据
+"""
+from haystack.views import SearchView
+from django.http import JsonResponse
+
+
+class SKUSearchView(SearchView):
+    def create_response(self):
+        context = self.get_context()
+        # context里面的数据通过加断点来分析
+        sku_list = []
+        for sku in context['page'].object_list:
+            sku_list.append({
+                'id': sku.object.id,
+                'name': sku.object.name,
+                'price': sku.object.price,
+                'default_image_url': sku.object.default_image.url,
+                'searchkey': context.get('query'),
+                'page_size': context['page'].paginator.num_pages,
+                'count': context['page'].paginator.count
+            })
+
+        return JsonResponse(sku_list, safe=False)
+
+
+
+
+
+
+
