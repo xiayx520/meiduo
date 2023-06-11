@@ -5,8 +5,24 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="9246214f-357f-4c2c-9199-219769924b39" name="更改" comment="判断用户名是否重复的实现">
+      <change afterPath="$PROJECT_DIR$/script/detail.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/1.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/1.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/10.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/10.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/11.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/11.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/12.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/12.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/13.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/13.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/14.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/14.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/15.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/15.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/16.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/16.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/2.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/2.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/3.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/3.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/4.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/4.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/5.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/5.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/6.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/6.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/7.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/7.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/8.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/8.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/9.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/9.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/meiduo_mall/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/meiduo_mall/settings.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -37,7 +53,7 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "RunOnceActivity.ShowReadmeOnStart": "true",
-    "last_opened_file_path": "/home/xiayuxuan/Desktop/meiduo/meiduo_mall/templates",
+    "last_opened_file_path": "/home/xiayuxuan/Desktop/meiduo/meiduo_mall/script",
     "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable"
   }
 }]]></component>
@@ -55,6 +71,27 @@
     </key>
   </component>
   <component name="RunManager" selected="Python.manage">
+    <configuration name="detail" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="meiduo_mall" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/script" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/script/detail.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
     <configuration name="manage" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="meiduo_mall" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -98,12 +135,14 @@
       <method v="2" />
     </configuration>
     <list>
+      <item itemvalue="Python.detail" />
       <item itemvalue="Python.manage" />
       <item itemvalue="Python.sms" />
     </list>
     <recent_temporary>
       <list>
         <item itemvalue="Python.manage" />
+        <item itemvalue="Python.detail" />
         <item itemvalue="Python.sms" />
       </list>
     </recent_temporary>
