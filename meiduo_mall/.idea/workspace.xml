@@ -5,24 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="9246214f-357f-4c2c-9199-219769924b39" name="更改" comment="判断用户名是否重复的实现">
-      <change afterPath="$PROJECT_DIR$/script/detail.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/1.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/1.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/10.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/10.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/11.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/11.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/12.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/12.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/13.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/13.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/14.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/14.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/15.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/15.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/16.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/16.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/2.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/2.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/3.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/3.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/4.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/4.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/5.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/5.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/6.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/6.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/7.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/7.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/8.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/8.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front_end_pc/goods/9.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front_end_pc/goods/9.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/goods/migrations/0002_goodsvisitcount.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/goods/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/goods/models.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/goods/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/goods/urls.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/goods/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/goods/views.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -59,9 +46,9 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/script" />
       <recent name="$PROJECT_DIR$/templates" />
       <recent name="$PROJECT_DIR$/apps/goods/utils" />
-      <recent name="$PROJECT_DIR$/script" />
       <recent name="$PROJECT_DIR$/utils/fastdfs" />
       <recent name="$PROJECT_DIR$/apps/areas" />
     </key>
@@ -313,6 +300,11 @@
           <url>file://$PROJECT_DIR$/apps/goods/views.py</url>
           <line>33</line>
           <option name="timeStamp" value="48" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/apps/goods/views.py</url>
+          <line>254</line>
+          <option name="timeStamp" value="55" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
