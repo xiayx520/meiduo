@@ -706,6 +706,25 @@ class ChangePasswordView(LoginRequiredJSONMixin, View):
             8.返回JSON
 """
 
+"""
+展示浏览记录
+    前端:
+            用户在访问浏览记录的时候，发送axios请求。请求会携带session信息
+    后端:
+        请求:
+        业务逻辑;
+            连接redis,获取redis数据([1,2,3]) . 根据商品id进行数据查询，将对象转换为字典
+        响应:
+            JSON
+        路由:
+            GET
+    步骤:
+        1.连接redis
+        2.获取redis数据([1,2,3])
+        3.根据商品id进行数据查询
+        4.将对象转换为字典
+        5.返回JSON
+"""
 
 from apps.goods.models import SKU
 from django_redis import get_redis_connection
@@ -735,5 +754,22 @@ class UserBrowseHistoryView(LoginRequiredJSONMixin, View):
         # 8.返回JSON
         return JsonResponse({'code': 0, 'errmsg': 'ok'})
 
-    """获取用户浏览记录"""
-
+    def get(self, request):
+        # 1.连接redis
+        redis_cli = get_redis_connection('history')
+        # 2.获取redis数据([1,2,3])
+        user = request.user
+        sku_ids = redis_cli.lrange('history_%s' % user.id, 0, -1)
+        # 3.根据商品id进行数据查询
+        skus_list = []
+        for sku_id in sku_ids:
+            sku = SKU.objects.get(id=sku_id)
+            # 4.将对象转换为字典
+            skus_list.append({
+                'id': sku.id,
+                'name': sku.name,
+                'default_image_url': sku.default_image.url,
+                'price': sku.price
+            })
+        # 5.返回JSON
+        return JsonResponse({'code': 0, 'errmsg': 'ok', 'skus': skus_list})
