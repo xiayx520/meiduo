@@ -668,4 +668,72 @@ class ChangePasswordView(LoginRequiredJSONMixin, View):
 
 
 
+"""
+一.根据页面效果，分析需求(细心+经验)
+    1.最近浏览记录只有登录用户才可以访问。我们只记录登录用户的浏览记录
+    2.浏览记录应该有顺序
+    3.没有分页
+二,功能
+    ①在用户访问商品详情的时候，添加浏览记录
+    ②在个人中心，展示浏览记录
+三，分析
+    问题1:保存哪些数据? 
+        用户id，商品id,顺序(访问时间)
+    问题2:保存在哪里?-般要保存在数据库 (缺点: ①慢②频繁操作数据库)
+        最好保存在redis中
+    都可以。看公司具体的安排。服务器内存比较大。mysqL + redis
+    key: value
+    由于用户浏览记录跟用户浏览商品详情的顺序有关，所以我们选择使用Redis中的list类型存储
+"""
+
+"""
+添加浏览记录
+    前端:
+        当登录用户，访问某一个具体SKU页面的时候，发送一个axios请求。请求携帝sku_ _id .
+    后端:
+        请求:         接收请求，获取请求参数，验证参数
+        业务逻辑;       连接redis，先去重，在保存到redis中，只保存5条记录
+        响应:         返回JSON
+        路由:         POST        /browse_histories/
+        步骤:
+            1.接收请求
+            2.获取请求参数
+            3.验证参数
+            4.连接redis   list
+            5.去重
+            6.保存到redis中
+            7.只保存5条记录
+            8.返回JSON
+"""
+
+
+from apps.goods.models import SKU
+from django_redis import get_redis_connection
+
+
+class UserBrowseHistoryView(LoginRequiredJSONMixin, View):
+    """用户浏览记录"""
+    def post(self, request):
+        user = request.user
+        # 1.接收请求
+        data = json.loads(request.body.decode())
+        # 2.获取请求参数
+        sku_id = data.get('sku_id')
+        # 3.验证参数
+        try:
+            sku = SKU.objects.get(id=sku_id)
+        except Exception as e:
+            return JsonResponse({'code': 400, 'errmsg': '没有找到该物品'})
+        # 4.连接redis     list
+        redis_cli = get_redis_connection('history')
+        # 5.去重(先删除，再添加)
+        redis_cli.lrem('history_%s' % user.id, 0, sku_id)
+        # 6.保存到redis中
+        redis_cli.lpush('history_%s' % user.id, sku_id)
+        # 7.只保存5条记录
+        redis_cli.ltrim('history_%s' % user.id, 0, 4)
+        # 8.返回JSON
+        return JsonResponse({'code': 0, 'errmsg': 'ok'})
+
+    """获取用户浏览记录"""
 
