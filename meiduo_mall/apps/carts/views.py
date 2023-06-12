@@ -201,3 +201,74 @@ class CartsView(View):
             response.set_cookie('carts', base64encode.decode(), max_age=3600*24)
             #     5.5返回响应
             return response
+
+    """
+    1.判断用户是否登录
+    2.登录用户查询redis
+        2.1连接redis
+        2.2 hash    {sku_id: count}
+        2.3 set     {sku_id}
+        2.4遍历判断
+    3.未登录用户查询cookie
+        3.1读取cookie数据
+        3.2判断是否存在购物车数据
+            如果存在，则解码        {sku_id: {count:Xxx,selected:xxx}}
+            如果不存在，初始化空字典
+    4.根据商品id查询商品信息
+    5.将对象数据转换为字典数据
+    6.返回响应I
+    """
+    def get(self, request):
+        # 1.判断用户是否登录
+        user = request.user
+        if user.is_authenticated:
+            # 2.登录用户查询redis
+            # 2.1连接redis
+            redis_cli = get_redis_connection('carts')
+            # 2.2hash         {sku_id: count,sku_id: count,sku_id: count.....}
+            sku_ids_counts = redis_cli.hgetall('carts_%s' % user.id)
+            # 2.3set          {sku_id,sku_id,sku_id,sku_id....}
+            selected_ids = redis_cli.smembers('selected_%s' % user.id)
+            # 2.4将redis的数据转换为 和cookie一样
+            # 这样就可以在 后续操作的时候统一操作    {sku_id: {count: Xxx, selected: xxx}}
+            carts = {}
+            for sku_id, count in sku_ids_counts.items():
+                carts[int(sku_id)] = {
+                    'count': int(count),
+                    'selected': sku_id in selected_ids,
+                }
+        else:
+            # 3.未登录用户查询cookie
+            #     3.1读取cookie数据
+            carts_cookie = request.COOKIES.get('carts')
+            #     3.2判断是否存在购物车数据
+            if carts_cookie is not None:
+                # 如果存在，则解码        {sku_id: {count: Xxx, selected: xxx}}
+                carts = pickle.loads(base64.b64decode(carts_cookie))
+                # 如果不存在，初始化空字典
+            else:
+                carts = {}
+        # 4.根据商品id查询商品信息
+        # 可以直接過历carts
+        # 也可以获取字典的最外层的key,最外层的所有key就是商品id
+        sku_ids = carts.keys()
+        # [1,2,3,4,5]
+        # 可以遍历查询
+        # 也可以用in
+        # skus = SKU.objects.filter(id__in=sku_ids)
+        sku_list = []
+        for sku_id in sku_ids:
+            sku = SKU.objects.get(id=sku_id)
+            # 5.将对象数据转换为字典数据
+            sku_list.append({
+                'id': sku.id,
+                'name': sku.name,
+                'price': sku.price,
+                'count': carts[sku.id]['count'],
+                'selected': carts[sku.id]['selected'],
+                'default_image_url': sku.default_image.url,
+                'amount': carts[sku.id]['count']*sku.price,
+            })
+        # 6.返回响应
+        return JsonResponse({'code': 0, 'errmsg': 'ok', 'cart_skus': sku_list})
+
