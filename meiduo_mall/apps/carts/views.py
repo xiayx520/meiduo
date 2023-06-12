@@ -272,3 +272,84 @@ class CartsView(View):
         # 6.返回响应
         return JsonResponse({'code': 0, 'errmsg': 'ok', 'cart_skus': sku_list})
 
+    """
+    1.获取用户信息
+    2.接收数据
+    3.验证数据
+    4.登录用户更新redis
+        4.1连接redis
+        4.2 hash
+        4.3 set
+        4.4返回响应
+    5.未登录用户更新cookie
+        5.1先读取购物车数据
+            判断有没有
+            如果有则解密数据
+            如果没有则初始化一个空字典
+        5.2更新数据
+        5.3重新最字典进行编码和base64加密
+        5.4设置cookie
+        5.5返回响应
+    """
+
+    def put(self, request):
+        # 1.获取用户信息
+        user = request.user
+        # 2.接收数据
+        data = json.loads(request.body.decode())
+        sku_id = data.get('sku_id')
+        selected = data.get('selected')
+        count = data.get('count')
+        # 3.验证数据
+        # 验证数据是否完整
+        if not all([sku_id, count]):
+            return JsonResponse({'code': 400, 'errmsg': '参数缺失'})
+        # 判断sku_id是否存在
+        try:
+            sku = SKU.objects.get(id=sku_id)
+        except Exception as e:
+            return JsonResponse({'code': 400, 'errmsg': '查无此商品'})
+        # 判断count是否为数字
+        try:
+            count = int(count)
+        except Exception as e:
+            return JsonResponse({'code': 400, 'errmsg': '参数count有误'})
+        if user.is_authenticated:
+            # 4.登录用户更新redis
+            #     4.1连接redis
+            redis_cli = get_redis_connection('carts')
+            #     4.2 hash
+            redis_cli.hset('carts_%s' % user.id, sku_id, count)
+            #     4.3 set
+            if selected:
+                redis_cli.sadd('selected_%s' % user.id, sku_id)
+            else:
+                redis_cli.srem('selected_%s' % user.id, sku_id)
+            #     4.4返回响应
+            return JsonResponse({'code': 0, 'errmsg': 'ok', 'cart_sku': {'count': count, 'selected': selected}})
+        else:
+            # 5.未登录用户更新cookie
+            #     5.1先读取购物车数据
+            cookie_carts = request.COOKIES.get('carts')
+            #         判断有没有
+            if cookie_carts is not None:
+                #         如果有则解密数据
+                carts = pickle.loads(base64.b64decode(cookie_carts))
+            else:
+                #         如果没有则初始化一个空字典
+                carts = {}
+            #     5.2更新数据
+            if sku_id in carts:
+                carts[sku_id] = {
+                    'count': count,
+                    'selected': selected,
+                }
+            #     5.3重新最字典进行编码和base64加密
+            base64encode = base64.b64encode(pickle.dumps(carts))
+            #     5.4设置cookie
+            response = JsonResponse({'code': 0, 'errmsg': 'ok', 'cart_sku': {'count': count, 'selected': selected}})
+            response.set_cookie('carts', base64encode.decode(), max_age=3600*24)
+            #     5.5返回响应
+            return response
+
+
