@@ -353,3 +353,66 @@ class CartsView(View):
             return response
 
 
+    """
+    1.接收请求
+    2.验证参数
+    3.根据用户状态
+    4.登录用户操作redis
+        4.1连接redis
+        4.2 hash
+        4.3 set
+        4.4返回响应
+    5.未登录用户操作cookie
+        5.1读取cookie中的购物车数据
+        判断数据是否存在
+        存在则解码
+        不存在则初始化字典
+        5.2删除数据{}
+        5.3我们需要对字典数据进行编码和base64的处理
+        5.4设置cookie
+        5.5返回响应
+    """
+
+    def delete(self, request):
+        # 1.接收请求
+        data = json.loads(request.body.decode())
+        # 2.验证参数
+        sku_id = data.get('sku_id')
+        try:
+            SKU.objects.get(id=sku_id)
+        except Exception as e:
+            return JsonResponse({'code': 400, 'errmsg': '查无此商品'})
+        # 3.根据用户状态
+        user = request.user
+        if user.is_authenticated:
+            # 4.登录用户操作redis
+            # 4.1连接redis
+            redis_cli = get_redis_connection('carts')
+            # 4.2hash
+            redis_cli.hdel('carts_%s' % user.id, sku_id)
+            # 4.3set
+            redis_cli.srem('selected_%s' % user.id, sku_id)
+            # 4.4返回响应
+            return JsonResponse({'code': 0, 'errmsg': 'ok'})
+        else:
+            # 5.未登录用户操作cookie
+            # 5.1读取cookie中的购物车数据
+            cookie_carts = request.COOKIES.get('carts')
+            #     判断数据是否存在
+            if cookie_carts is not None:
+                #     存在则解码
+                carts = pickle.loads(base64.b64decode(cookie_carts))
+                #     不存在则初始化字典
+            else:
+                carts = {}
+            # 5.2删除数据{}
+            del carts[sku_id]
+            # 5.3我们需要对字典数据进行编码和base64的处理
+            base64encode = base64.b64encode(pickle.dumps(carts))
+            # 5.4设置cookie
+            response = JsonResponse({'code': 0, 'errmsg': 'ok'})
+            response.set_cookie('carts', base64encode.decode(), max_age=3600*24)
+            # 5.5返回响应
+            return response
+
+
