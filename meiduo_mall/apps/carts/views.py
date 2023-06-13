@@ -421,3 +421,41 @@ class CartsView(View):
             return response
 
 
+class CartsSelectAllView(View):
+    def put(self, request):
+        # 接收参数
+        data = json.loads(request.body.decode())
+        selected = data.get('selected')
+        # 验证参数
+        if not isinstance(selected, bool):
+            return JsonResponse({'code': 400, 'errmsg': '参数selected有误'})
+        # 判断用户是否登录
+        user = request.user
+        if user.is_authenticated:
+            # 登录操作redis
+            redis_cli = get_redis_connection('carts')
+            carts = redis_cli.hgetall('carts_%s' % user.id)
+            sku_ids = carts.keys()
+            if selected:
+                # 如果选中
+                redis_cli.sadd('selected_%s' % user.id, *sku_ids)
+            else:
+                # 没有选中
+                redis_cli.srem('selected_%s' % user.id, *sku_ids)
+            # 返回响应
+            return JsonResponse({'code': 0, 'errmsg': 'ok'})
+        else:
+            # 未登录操作cookie
+            cookie_carts = request.COOKIES.get('carts')
+            if cookie_carts is not None:
+                carts = pickle.loads(base64.b64decode(cookie_carts))
+            else:
+                carts = {}
+            for sku_id in carts:
+                carts[sku_id]['selected'] = selected
+            base64encode = base64.b64encode(pickle.dumps(carts))
+            response = JsonResponse({'code': 0, 'errmsg': 'ok'})
+            response.set_cookie('carts', base64encode.decode(), max_age=3600*24)
+            return response
+
+
