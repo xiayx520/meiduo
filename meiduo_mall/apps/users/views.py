@@ -225,6 +225,9 @@ class LoginView(View):
         response = JsonResponse({'code': 0, 'errmsg': '登入成功'})
         # 首页显示用户信息
         response.set_cookie('username', username)
+        # 登录后合并购物车
+        from apps.carts.utils import merge_cookie_to_redis
+        response = merge_cookie_to_redis(request, response)
         return response
 
 """

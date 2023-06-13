@@ -135,6 +135,9 @@ class OauthQQView(View):
             # 6.2 设置cookie
             response = JsonResponse({'code': 0, 'errmsg': 'ok'})
             response.set_cookie('username', qquser.user.username)
+            # 登录后合并购物车
+            from apps.carts.utils import merge_cookie_to_redis
+            response = merge_cookie_to_redis(request, response)
             return response
 
     def post(self, request):
