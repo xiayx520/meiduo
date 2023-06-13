@@ -155,11 +155,16 @@ class CartsView(View):
             # 4.登录用户保存redis
             #     4.1连接redis
             redis_cli = get_redis_connection('carts')
+            pipeline = redis_cli.pipeline()
             #     4.2操作hash
-            redis_cli.hset('carts_%s' % user.id, sku_id, count)
+            # 1.先获取之前的数据，然后累加
+            # 2.hincrby累加操作
+            # redis_cli.hset('carts_%s' % user.id, sku_id, count)
+            pipeline.hincrby('carts_%s' % user.id, sku_id, count)
             #     4.3操作set
             # 默认选中
-            redis_cli.sadd('selected_%s' % user.id, sku_id)
+            pipeline.sadd('selected_%s' % user.id, sku_id)
+            pipeline.execute()
             #     4.4返回响应
             return JsonResponse({'code': 0, 'errmsg': 'ok'})
         else:
