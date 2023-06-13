@@ -459,3 +459,44 @@ class CartsSelectAllView(View):
             return response
 
 
+class CartsSimpleView(View):
+    def get(self, request):
+        # 判断用户是否登录
+        user = request.user
+        if user.is_authenticated:
+            # 登录用户操作redis
+            redis_cli = get_redis_connection('carts')
+            # {sku_id:count,sku_id:count,sku_id:count.......}
+            sku_ids_counts = redis_cli.hgetall('carts_%s' % user.id)
+            # {sku_id,sku_id,sku_id,sku_id....}
+            selected_ids = redis_cli.smembers('selected_%s' % user.id)
+            # 将redis中的两个数据统一格式，跟cookie中的格式一致，方便统一查询
+            # {id:{count:xxx,selected:xxx}}
+            carts = {}
+            for sku_id, count in sku_ids_counts.items():
+                carts[int(sku_id)] = {
+                    'count': int(count),
+                    'selected': sku_id in selected_ids
+                }
+        else:
+            # 未登录用户操作cookie
+            cookie_carts = request.COOKIES.get('carts')
+            if cookie_carts:
+                carts = pickle.loads(base64.b64decode(cookie_carts))
+            else:
+                carts = {}
+        carts_list = []
+        sku_ids = carts.keys()
+        for sku_id in sku_ids:
+            sku = SKU.objects.get(id=sku_id)
+            carts_list.append({
+                'id': sku.id,
+                'name': sku.name,
+                'count': carts[sku_id]['count'],
+                'default_image_url': sku.default_image.url
+            })
+        return JsonResponse({'code': 0, 'errmsg': 'ok', 'cart_skus': carts_list})
+
+
+
+
