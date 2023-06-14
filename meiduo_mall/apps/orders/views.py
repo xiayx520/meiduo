@@ -1,6 +1,8 @@
+import json
 
 from django.http import JsonResponse
 from django.shortcuts import render
+
 
 
 # Create your views here.
@@ -95,3 +97,129 @@ class OrderSettlementView(LoginRequiredJSONMixin, View):
         return JsonResponse({'code': 0, 'errmsg': 'ok', 'context': context})
 
 
+"""
+需求:
+            点击提交订单，生咸订单
+前端:
+            会发送axiso请求。POST携带数据 地址id,支付方式 携带用户 的session信息(cookie)
+            没有必须要携带总金额， 商品id和数量(后端自己都可以获取到)
+后端:
+    请求:
+            接收请求，验证数据
+    业务逻辑:
+            数据入库
+    响应:
+            返回响应
+    
+    路由:     POST
+    步骤:
+    1.接收请求          user, address_id, pay_method
+    2.验证数据
+    order_id主键(自己生成) 订单号不再采用数据库自增主键，而是由后端生成。
+    支付状态由支付方式决定
+    总数量，总金额，=  0
+    运费
+    3.数据入库 生成订单(订单基本信息表和订单商品信息表)
+        3.1先保存订单基本信息
+        3.2再保存订单商品信息
+            连接redis
+            获取hash
+            获取set 
+            最好重写组织一个数据，这个数据是选中的商品信息{sku_id:count,sku_id:count,sku_id:count}
+            根据选中商品的id进行查询
+            判断库存是否充足，
+            如果充足，则库存减少，销量增加
+            如果不充足，下单失败
+            累加总数量和总金额
+            保存订单商品信息
+    4.更新订单的总数量和金额
+    5.将redis中的商品信息移除
+    6.返回响应  
+
+"""
+from apps.orders.models import OrderInfo, OrderGoods
+
+
+class OrderCommitView(LoginRequiredJSONMixin, View):
+    def post(self, request):
+        # 1.接收请求          user, address_id, pay_method
+        user = request.user
+        data = json.loads(request.body.decode())
+        address_id = data.get('address_id')
+        pay_method = data.get('pay_method')
+        # 2.验证数据
+        if not all([address_id, pay_method]):
+            return JsonResponse({'code': 400, 'errmsg': '参数缺失'})
+        # 判断address_id是否合法
+        try:
+            address = Address.objects.get(id=address_id)
+        except Exception as e:
+            return JsonResponse({'code': 400, 'errmsg': '参数address_id错误'})
+        # 判断pay_method是否合法
+        if pay_method not in [OrderInfo.PAY_METHODS_ENUM['CASH'], OrderInfo.PAY_METHODS_ENUM['ALIPAY']]:
+            return JsonResponse({'code': 400, 'errmsg': '参数pay_method错误'})
+        # order_id主键(自己生成) 订单号不再采用数据库自增主键，而是由后端生成。
+        # 生成订单编号：年月日时分秒+用户编号
+        from django.utils import timezone
+        order_id = timezone.localtime().strftime('%Y%m%d%H%M%S') + '%09d' % user.id
+        # 支付状态由支付方式决定
+        if pay_method == OrderInfo.PAY_METHODS_ENUM['CASH']:
+            pay_status = OrderInfo.ORDER_STATUS_ENUM['UNSEND']
+        else:
+            pay_status = OrderInfo.ORDER_STATUS_ENUM['UNPAID']
+        # 总数量，总金额，=  0
+        from decimal import Decimal
+        total_count = 0
+        total_amount = Decimal('0')
+        # 运费
+        freight = Decimal('10.00')
+        # 3.数据入库 生成订单(订单基本信息表和订单商品信息表)
+        #     3.1先保存订单基本信息
+        orderinfo = OrderInfo.objects.create(
+            order_id=order_id,
+            user=user,
+            address=address,
+            total_count=total_count,
+            total_amount=total_amount,
+            freight=freight,
+            pay_method=pay_method,
+            status=pay_status
+        )
+        #     3.2再保存订单商品信息
+        #         连接redis
+        redis_cli = get_redis_connection('carts')
+        #         获取hash
+        sku_ids_counts = redis_cli.hgetall('carts_%s' % user.id)
+        #         获取set
+        selected_ids = redis_cli.smembers('selected_%s' % user.id)
+        #         最好重写组织一个数据，这个数据是选中的商品信息
+        #         {sku_id:count,sku_id:count,sku_id:count}
+        carts = {}
+        for sku_id in selected_ids:
+            carts[int(sku_id)] = int(sku_ids_counts[sku_id])
+        #         根据选中商品的id进行查询
+        for sku_id, count in carts.items():
+            sku = SKU.objects.get(id=sku_id)
+            #         判断库存是否充足，
+            if sku.stock < count:
+                #         如果不充足，下单失败
+                return JsonResponse({'code': 400, 'errmsg': '库存不足'})
+            #         如果充足，则库存减少，销量增加
+            sku.stock -= count
+            sku.sales += count
+            sku.save()
+            #         累加总数量和总金额
+            orderinfo.total_count += count
+            orderinfo.total_amount += count*sku.price
+            #         保存订单商品信息
+            OrderGoods.objects.create(
+                order=orderinfo,
+                sku=sku,
+                count=count,
+                price=sku.price
+            )
+        # 4.更新订单的总数量和金额
+        orderinfo.save()
+        # 5.将redis中的商品信息移除
+        # 6.返回响应
+        return JsonResponse({'code': 0, 'errmsg': 'ok', 'order_id': order_id})
