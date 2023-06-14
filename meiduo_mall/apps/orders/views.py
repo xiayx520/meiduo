@@ -138,6 +138,7 @@ class OrderSettlementView(LoginRequiredJSONMixin, View):
 
 """
 from apps.orders.models import OrderInfo, OrderGoods
+from django.db import transaction
 
 
 class OrderCommitView(LoginRequiredJSONMixin, View):
@@ -173,55 +174,62 @@ class OrderCommitView(LoginRequiredJSONMixin, View):
         total_amount = Decimal('0')
         # 运费
         freight = Decimal('10.00')
-        # 3.数据入库 生成订单(订单基本信息表和订单商品信息表)
-        #     3.1先保存订单基本信息
-        orderinfo = OrderInfo.objects.create(
-            order_id=order_id,
-            user=user,
-            address=address,
-            total_count=total_count,
-            total_amount=total_amount,
-            freight=freight,
-            pay_method=pay_method,
-            status=pay_status
-        )
-        #     3.2再保存订单商品信息
-        #         连接redis
-        redis_cli = get_redis_connection('carts')
-        #         获取hash
-        sku_ids_counts = redis_cli.hgetall('carts_%s' % user.id)
-        #         获取set
-        selected_ids = redis_cli.smembers('selected_%s' % user.id)
-        #         最好重写组织一个数据，这个数据是选中的商品信息
-        #         {sku_id:count,sku_id:count,sku_id:count}
-        carts = {}
-        for sku_id in selected_ids:
-            carts[int(sku_id)] = int(sku_ids_counts[sku_id])
-        #         根据选中商品的id进行查询
-        for sku_id, count in carts.items():
-            sku = SKU.objects.get(id=sku_id)
-            #         判断库存是否充足，
-            if sku.stock < count:
-                #         如果不充足，下单失败
-                return JsonResponse({'code': 400, 'errmsg': '库存不足'})
-            #         如果充足，则库存减少，销量增加
-            sku.stock -= count
-            sku.sales += count
-            sku.save()
-            #         累加总数量和总金额
-            orderinfo.total_count += count
-            orderinfo.total_amount += count*sku.price
-            #         保存订单商品信息
-            OrderGoods.objects.create(
-                order=orderinfo,
-                sku=sku,
-                count=count,
-                price=sku.price
+        with transaction.atomic():
+            # 创建保存点
+            save_point = transaction.savepoint()
+            # 3.数据入库 生成订单(订单基本信息表和订单商品信息表)
+            #     3.1先保存订单基本信息
+            orderinfo = OrderInfo.objects.create(
+                order_id=order_id,
+                user=user,
+                address=address,
+                total_count=total_count,
+                total_amount=total_amount,
+                freight=freight,
+                pay_method=pay_method,
+                status=pay_status
             )
-        # 添加邮费和保存订单信息
-        orderinfo.total_amount += orderinfo.freight
-        # 4.更新订单的总数量和金额
-        orderinfo.save()
+            #     3.2再保存订单商品信息
+            #         连接redis
+            redis_cli = get_redis_connection('carts')
+            #         获取hash
+            sku_ids_counts = redis_cli.hgetall('carts_%s' % user.id)
+            #         获取set
+            selected_ids = redis_cli.smembers('selected_%s' % user.id)
+            #         最好重写组织一个数据，这个数据是选中的商品信息
+            #         {sku_id:count,sku_id:count,sku_id:count}
+            carts = {}
+            for sku_id in selected_ids:
+                carts[int(sku_id)] = int(sku_ids_counts[sku_id])
+            #         根据选中商品的id进行查询
+            for sku_id, count in carts.items():
+                sku = SKU.objects.get(id=sku_id)
+                #         判断库存是否充足，
+                if sku.stock < count:
+                    #         如果不充足，下单失败
+                    # 回滚到保存点
+                    transaction.savepoint_rollback(save_point)
+                    return JsonResponse({'code': 400, 'errmsg': '库存不足'})
+                #         如果充足，则库存减少，销量增加
+                sku.stock -= count
+                sku.sales += count
+                sku.save()
+                #         累加总数量和总金额
+                orderinfo.total_count += count
+                orderinfo.total_amount += count*sku.price
+                #         保存订单商品信息
+                OrderGoods.objects.create(
+                    order=orderinfo,
+                    sku=sku,
+                    count=count,
+                    price=sku.price
+                )
+            # 添加邮费和保存订单信息
+            orderinfo.total_amount += orderinfo.freight
+            # 4.更新订单的总数量和金额
+            orderinfo.save()
+            # 提交从保存点到当前状态的所有数据库事务操作
+            transaction.savepoint_commit(save_point)
         # 5.将redis中的商品信息移除
         pl = redis_cli.pipeline()
         pl.hdel('carts_%s' % user.id, *selected_ids)
