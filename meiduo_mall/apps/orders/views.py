@@ -218,8 +218,14 @@ class OrderCommitView(LoginRequiredJSONMixin, View):
                 count=count,
                 price=sku.price
             )
+        # 添加邮费和保存订单信息
+        orderinfo.total_amount += orderinfo.freight
         # 4.更新订单的总数量和金额
         orderinfo.save()
         # 5.将redis中的商品信息移除
+        pl = redis_cli.pipeline()
+        pl.hdel('carts_%s' % user.id, *selected_ids)
+        pl.srem('selected_%s' % user.id, *selected_ids)
+        pl.execute()
         # 6.返回响应
         return JsonResponse({'code': 0, 'errmsg': 'ok', 'order_id': order_id})
