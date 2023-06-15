@@ -160,9 +160,9 @@ class OrderCommitView(LoginRequiredJSONMixin, View):
         if pay_method not in [OrderInfo.PAY_METHODS_ENUM['CASH'], OrderInfo.PAY_METHODS_ENUM['ALIPAY']]:
             return JsonResponse({'code': 400, 'errmsg': '参数pay_method错误'})
         # order_id主键(自己生成) 订单号不再采用数据库自增主键，而是由后端生成。
-        # 生成订单编号：年月日时分秒+用户编号
+        # 生成订单编号：年月日时分秒微秒+用户编号
         from django.utils import timezone
-        order_id = timezone.localtime().strftime('%Y%m%d%H%M%S') + '%09d' % user.id
+        order_id = timezone.localtime().strftime('%Y%m%d%H%M%S%f') + '%09d' % user.id
         # 支付状态由支付方式决定
         if pay_method == OrderInfo.PAY_METHODS_ENUM['CASH']:
             pay_status = OrderInfo.ORDER_STATUS_ENUM['UNSEND']
@@ -203,27 +203,46 @@ class OrderCommitView(LoginRequiredJSONMixin, View):
                 carts[int(sku_id)] = int(sku_ids_counts[sku_id])
             #         根据选中商品的id进行查询
             for sku_id, count in carts.items():
-                sku = SKU.objects.get(id=sku_id)
-                #         判断库存是否充足，
-                if sku.stock < count:
-                    #         如果不充足，下单失败
-                    # 回滚到保存点
-                    transaction.savepoint_rollback(save_point)
-                    return JsonResponse({'code': 400, 'errmsg': '库存不足'})
-                #         如果充足，则库存减少，销量增加
-                sku.stock -= count
-                sku.sales += count
-                sku.save()
-                #         累加总数量和总金额
-                orderinfo.total_count += count
-                orderinfo.total_amount += count*sku.price
-                #         保存订单商品信息
-                OrderGoods.objects.create(
-                    order=orderinfo,
-                    sku=sku,
-                    count=count,
-                    price=sku.price
-                )
+                while True:
+                    sku = SKU.objects.get(id=sku_id)
+                    #         判断库存是否充足，
+                    if sku.stock < count:
+                        #         如果不充足，下单失败
+                        # 回滚到保存点
+                        transaction.savepoint_rollback(save_point)
+                        return JsonResponse({'code': 400, 'errmsg': '库存不足'})
+                    # 模拟延迟
+                    from time import sleep
+                    # sleep(5)
+                    #         如果充足，则库存减少，销量增加
+                    # sku.stock -= count
+                    # sku.sales += count
+                    # sku.save()
+                    # 1.先记录一个数据，哪个都可以，我们记录库存
+                    old_stock = sku.stock
+                    # 2.我们更新的时候，对比一下记录对不对
+                    new_stock = sku.stock - count
+                    new_sales = sku.sales + count
+
+                    result = SKU.objects.filter(id=sku_id, stock=old_stock).update(stock=new_stock, sales=new_sales)
+                    # result = 1 表示有一条记录修改成功
+                    # result = 0 表示没有更新
+                    if result == 0:
+                        sleep(0.005)
+                        continue
+                        # transaction.savepoint_rollback(save_point)
+                        # return JsonResponse({'code': 400, 'errmsg': '下单失败--------'})
+                    #         累加总数量和总金额
+                    orderinfo.total_count += count
+                    orderinfo.total_amount += count*sku.price
+                    #         保存订单商品信息
+                    OrderGoods.objects.create(
+                        order=orderinfo,
+                        sku=sku,
+                        count=count,
+                        price=sku.price
+                    )
+                    break
             # 添加邮费和保存订单信息
             orderinfo.total_amount += orderinfo.freight
             # 4.更新订单的总数量和金额
@@ -237,3 +256,36 @@ class OrderCommitView(LoginRequiredJSONMixin, View):
         pl.execute()
         # 6.返回响应
         return JsonResponse({'code': 0, 'errmsg': 'ok', 'order_id': order_id})
+
+
+"""
+解决并发的超卖问题:
+①队列
+②锁
+    悲观锁:
+        当查询某条记录时 ，即让数据库为该记录加锁，锁住记录后别人无法操作
+        悲观锁类攸于我们在多线程资源竞争时添加的互斥锁，容易出现死锁现象
+    
+    
+    乐观锁:
+        乐观锁并不是具的锁。
+        在更新的时候判断此时的库存是否是之前查询出的库存，
+        如果相同，表示没人修改，可以更新库存，否则表示别人抢过资源，不再执行库存更新。
+        
+        
+     采用乐观锁:   
+        步骤:
+        1.先记录某一个数据
+        2.我更新的时候，再比对一.下这个记录对不对
+
+MySQL数据库事务隔离级别主要有四种：
+
+    Serializable：串行化，一个事务一个事务的执行。
+    Repeatable read：可重复读，无论其他事务是否修改并提交了数据，在这个事务中看到的数据值始终不受其他事务影响。
+    Read committed：读取已提交，其他事务提交了对数据的修改后，本事务就能读取到修改后的数据值。
+    Read uncommitted：读取未提交，其他事务只要修改了数据，即使未提交，本事务也能看到修改后的数据值。
+MySQL数据库默认使用可重复读（ Repeatable read）。
+使用乐观锁的时候，如果一个事务修改了库存并提交了事务，那其他的事务应该可以读取到修改后的数据值，
+所以不能使用可重复读的隔离级别，应该修改为读取已提交（Read committed）。
+"""
+
