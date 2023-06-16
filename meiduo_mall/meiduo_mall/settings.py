@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'apps.contents',
     'apps.carts',
     'apps.orders',
+    'apps.payment',
     # CORS
     'corsheaders',
     # 全文检索
@@ -303,6 +304,18 @@ CRONJOBS = [
     ('*/1 * * * *', 'apps.contents.crons.generate_static_index_html', '>>'
      + os.path.join(BASE_DIR, 'logs/crontab.log')),
 ]
+
+
+ALIPAY_APPID = '9021000122689751'
+ALIPAY_DEBUG = True
+ALIPAY_URL = 'https://openapi-sandbox.dl.alipaydev.com/gateway.do'
+ALIPAY_RETURN_URL = 'http://www.meiduo.site:8080/pay_success.html'
+APP_PRIVATE_KEY_PATH = os.path.join(BASE_DIR, 'apps/payment/keys/app_private_key.pem')
+ALIPAY_PUBLIC_KEY_PATH = os.path.join(BASE_DIR, 'apps/payment/keys/alipay_public_key.pem')
+
+
+
+
 
 
 
