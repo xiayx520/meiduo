@@ -7,7 +7,7 @@
     <list default="true" id="9246214f-357f-4c2c-9199-219769924b39" name="更改" comment="判断用户名是否重复的实现">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/meiduo_admin/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/meiduo_admin/urls.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/meiduo_admin/utils.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/meiduo_admin/utils.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/meiduo_admin/views.py" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -244,11 +244,6 @@
           <url>file://$PROJECT_DIR$/apps/users/views.py</url>
           <line>229</line>
           <option name="timeStamp" value="84" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$USER_HOME$/.local/lib/python3.10/site-packages/rest_framework_jwt/views.py</url>
-          <line>56</line>
-          <option name="timeStamp" value="88" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
