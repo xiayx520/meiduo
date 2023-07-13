@@ -7,5 +7,6 @@ urlpatterns = [
     # path('authorizations/', obtain_jwt_token),
     path('authorizations/', meiduo_token),
     path('statistical/day_active/', home.UserDailyActiveCountView.as_view()),
+    path('statistical/day_orders/', home.UserDailyOrderCountView.as_view()),
 
 ]
