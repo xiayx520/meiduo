@@ -126,14 +126,20 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/2.2/topics/i18n/
 
 LANGUAGE_CODE = 'en-us'
-
-TIME_ZONE = 'UTC'
+"""
+如果USE_TZ设置为True时，Django会使用系统默认设置的时区，即America/Chicago，
+此时的TIME_ZONE不管有没有设置都不起作用。如果USE_TZ 设置为False，而TIME_ZONE设置为None，
+则Django还是会使用默认的America/Chicago时间。若TIME_ZONE设置为其它时区的话，则还要分情况，
+如果是Windows系统，则TIME_ZONE设置是没用的，Django会使用本机的时间。如果为其他系统，
+则使用该时区的时间，设置USE_TZ = False, TIME_ZONE = 'Asia/Shanghai', 则使用上海的UTC时间。
+"""
+TIME_ZONE = 'Asia/Shanghai'
 
 USE_I18N = True
 
 USE_L10N = True
 
-USE_TZ = True
+USE_TZ = False
 
 
 # Static files (CSS, JavaScript, Images)

@@ -162,7 +162,18 @@ class OrderCommitView(LoginRequiredJSONMixin, View):
         # order_id主键(自己生成) 订单号不再采用数据库自增主键，而是由后端生成。
         # 生成订单编号：年月日时分秒微秒+用户编号
         from django.utils import timezone
-        order_id = timezone.localtime().strftime('%Y%m%d%H%M%S%f') + '%09d' % user.id
+        """
+        timezone.localtime()
+        这是一个 Django 提供的方法，用于将当前日期时间转换为与本地时区相关的日期时间对象。
+        它返回的日期时间对象将包含本地时区信息。但是，它要求在使用之前，
+        您已经通过设置 TIME_ZONE 选项来配置 Django 项目的时区设置。
+
+        timezone.now()
+        这是 Django 提供的一个方法，用于获取当前日期时间的带有时区信息的对象。
+        它直接返回一个带有正确时区信息的日期时间对象，无需额外的配置或转换。
+        """
+        # order_id = timezone.localtime().strftime('%Y%m%d%H%M%S%f') + '%09d' % user.id
+        order_id = timezone.now().strftime('%Y%m%d%H%M%S%f') + '%09d' % user.id
         # 支付状态由支付方式决定
         if pay_method == OrderInfo.PAY_METHODS_ENUM['CASH']:
             pay_status = OrderInfo.ORDER_STATUS_ENUM['UNSEND']
