@@ -333,11 +333,14 @@ REST_FRAMEWORK = {
 }
 
 
+import datetime
 JWT_AUTH = {
 
     'JWT_RESPONSE_PAYLOAD_HANDLER':
     # 'rest_framework_jwt.utils.jwt_response_payload_handler',
-    'apps.meiduo_admin.utils.jwt_response_payload_handler'
+    'apps.meiduo_admin.utils.jwt_response_payload_handler',
+    # 设置过期时间
+    'JWT_EXPIRATION_DELTA': datetime.timedelta(days=1),
 }
 
 
