@@ -1,7 +1,9 @@
 from django.urls import path
-from rest_framework_jwt.views import obtain_jwt_token
+# from rest_framework_jwt.views import obtain_jwt_token
+from apps.meiduo_admin.utils import meiduo_token
 
 urlpatterns = [
-    path('authorizations/', obtain_jwt_token)
+    # path('authorizations/', obtain_jwt_token),
+    path('authorizations/', meiduo_token),
 
 ]
