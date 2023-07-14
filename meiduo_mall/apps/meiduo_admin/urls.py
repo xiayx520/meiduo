@@ -1,7 +1,7 @@
 from django.urls import path
 # from rest_framework_jwt.views import obtain_jwt_token
 from apps.meiduo_admin.utils import meiduo_token
-from apps.meiduo_admin.views import home, user
+from apps.meiduo_admin.views import home, user, images
 
 urlpatterns = [
     # path('authorizations/', obtain_jwt_token),
@@ -11,12 +11,13 @@ urlpatterns = [
 
     # user
     path('users/', user.UserAPIView.as_view()),
+    # images
+    path('skus/simple/', images.SKUView.as_view()),
 
 ]
 
 
 from rest_framework.routers import DefaultRouter
-from apps.meiduo_admin.views import images
 
 # 创建路由实例
 router = DefaultRouter()
