@@ -12,7 +12,7 @@
 """
 from rest_framework.views import APIView
 from rest_framework.generics import GenericAPIView
-from rest_framework.generics import ListAPIView, RetrieveAPIView
+from rest_framework.generics import ListAPIView, RetrieveAPIView, ListCreateAPIView
 from apps.users.models import User
 from apps.meiduo_admin.serializers.user import UserModelSerializer
 from rest_framework.pagination import PageNumberPagination
@@ -40,7 +40,7 @@ class PageNum(PageNumberPagination):
         ]))
 
 
-class UserAPIView(ListAPIView):
+class UserAPIView(ListCreateAPIView):
     # queryset = User.objects.all()
     # 设置属性queryset 只能设置一个查询结果集
     # 设置方法def get queryset(self): 可以根据 不同的业务逻辑返回不同的查询结果集
