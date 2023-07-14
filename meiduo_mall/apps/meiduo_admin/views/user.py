@@ -41,7 +41,15 @@ class PageNum(PageNumberPagination):
 
 
 class UserAPIView(ListAPIView):
-    queryset = User.objects.all()
+    # queryset = User.objects.all()
+    # 设置属性queryset 只能设置一个查询结果集
+    # 设置方法def get queryset(self): 可以根据 不同的业务逻辑返回不同的查询结果集
+    def get_queryset(self):
+        keyword = self.request.query_params.get('keyword')
+        if keyword is '' or keyword is None:
+            return User.objects.all()
+        else:
+            return User.objects.filter(username__contains=keyword)
     serializer_class = UserModelSerializer
     pagination_class = PageNum
 
