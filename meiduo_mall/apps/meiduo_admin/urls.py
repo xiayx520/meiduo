@@ -13,3 +13,14 @@ urlpatterns = [
     path('users/', user.UserAPIView.as_view()),
 
 ]
+
+
+from rest_framework.routers import DefaultRouter
+from apps.meiduo_admin.views import images
+
+# 创建路由实例
+router = DefaultRouter()
+# 注册路由
+router.register('skus/images', images.ImageView, basename='image')
+# 将生成的路由加到urlpatterns
+urlpatterns += router.urls

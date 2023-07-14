@@ -73,3 +73,30 @@ class MeiduoObtainJSONWebToken(JSONWebTokenAPIView):
 
 
 meiduo_token = MeiduoObtainJSONWebToken.as_view()
+
+
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.response import Response
+from collections import OrderedDict
+
+
+class PageNum(PageNumberPagination):
+    # 1.开启分页
+    # 2.设置默认每页多少条记录
+    page_size = 5
+    # 1.开启每页多少条记录可以通过传递的参数传递
+    # 2. pagesize=xxx 每页多少条记录的key
+    page_size_query_param = 'pagesize'
+    # 最大一页多少条数据
+    max_page_size = 20
+
+    def get_paginated_response(self, data):
+        return Response(OrderedDict([
+            ('count', self.page.paginator.count),  # 总数量
+            ('lists', data),  # 用户数据
+            ('page', self.page.number),  # 当前页数
+            ('pages', self.page.paginator.num_pages),  # 总页数
+            ('pagesize', self.page.paginator.per_page),   # 一页多少数据
+        ]))
+
+
