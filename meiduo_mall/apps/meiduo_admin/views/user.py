@@ -47,7 +47,7 @@ class UserAPIView(ListCreateAPIView):
     # 设置方法def get queryset(self): 可以根据 不同的业务逻辑返回不同的查询结果集
     def get_queryset(self):
         keyword = self.request.query_params.get('keyword')
-        if keyword is '' or keyword is None:
+        if keyword == '' or keyword is None:
             return User.objects.all()
         else:
             return User.objects.filter(username__contains=keyword)

@@ -13,6 +13,8 @@ urlpatterns = [
     path('users/', user.UserAPIView.as_view()),
     # images
     path('skus/simple/', images.SKUView.as_view()),
+    # 三级分类
+    path('skus/categories/', sku.SKUCategoriesView.as_view()),
 
 ]
 
