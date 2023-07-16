@@ -16,3 +16,14 @@ class SKUCategorySerializer(ModelSerializer):
     class Meta:
         model = GoodsCategory
         fields = ['name', 'id']
+
+
+# SPU数据获取
+from apps.goods.models import SPU
+
+
+class SPUModelSerializer(ModelSerializer):
+
+    class Meta:
+        model = SPU
+        fields = ['name', 'id']

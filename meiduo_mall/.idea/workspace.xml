@@ -9,7 +9,6 @@
       <change beforePath="$PROJECT_DIR$/apps/meiduo_admin/serializers/sku.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/meiduo_admin/serializers/sku.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/meiduo_admin/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/meiduo_admin/urls.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/meiduo_admin/views/sku.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/meiduo_admin/views/sku.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/meiduo_admin/views/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/meiduo_admin/views/user.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
