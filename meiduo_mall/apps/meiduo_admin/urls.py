@@ -17,6 +17,8 @@ urlpatterns = [
     path('skus/categories/', sku.SKUCategoriesView.as_view()),
     # SPU数据
     path('goods/simple/', sku.SPUListAPIView.as_view()),
+    # SPU商品规格信息
+    path('goods/<spu_id>/specs/', sku.SPUSpecAPIView.as_view()),
 
 ]
 

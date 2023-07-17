@@ -34,3 +34,30 @@ class SPUListAPIView(ListAPIView):
     queryset = SPU.objects.all()
 
     serializer_class = SPUModelSerializer
+
+
+"""
+需求: 
+    当我们选择不同的spu的时候, 前端会发送axios请求，将spu_ _id发送给我们
+    我们需要根据spu_ id查询商品SPU规格。
+    还需要根据SPU规格获取对应的(规格)选项信息
+        1. spu_id
+        2. 获取商品SPU规格
+        3.根据spu规格获取对应选项信息
+
+"""
+from rest_framework.views import APIView
+from apps.goods.models import SPUSpecification, SpecificationOption
+from apps.meiduo_admin.serializers.sku import SpecsModelSerializer
+from rest_framework.response import Response
+
+
+class SPUSpecAPIView(APIView):
+    def get(self, request, spu_id):
+        # 1. spu_id
+        # 2. 获取商品SPU规格
+        specs = SPUSpecification.objects.filter(spu_id=spu_id)
+        # 3.根据spu规格获取对应选项信息
+        serializer = SpecsModelSerializer(specs, many=True)
+        return Response(serializer.data)
+
