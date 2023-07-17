@@ -1,7 +1,7 @@
 from django.urls import path
 # from rest_framework_jwt.views import obtain_jwt_token
 from apps.meiduo_admin.utils import meiduo_token
-from apps.meiduo_admin.views import home, user, images, sku
+from apps.meiduo_admin.views import home, user, images, sku, permissions
 
 urlpatterns = [
     # path('authorizations/', obtain_jwt_token),
@@ -32,6 +32,9 @@ router.register('skus/images', images.ImageView, basename='image')
 
 # ----------------------sku-----------------
 router.register('skus', sku.SKUModelViewSet, basename='skus')
+
+# ----------------------权限-----------------
+router.register('permission/perms', permissions.PermissionModelView, basename='perms')
 
 # 将生成的路由加到urlpatterns
 urlpatterns += router.urls
