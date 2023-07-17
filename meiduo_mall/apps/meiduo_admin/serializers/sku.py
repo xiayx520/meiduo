@@ -81,13 +81,24 @@ class SKUModelSerializer(ModelSerializer):
     def update(self, instance, validated_data):
         # 1.pop规格和规格选项数据
         specs = validated_data.pop('specs')
-        # 2.根新sku数据
-        super().update(instance, validated_data)
-        # 3.更新规格和和规格选项
-        for spec in specs:
-            SKUSpecification.objects.filter(sku=instance,
-                                            spec_id=spec.get('spec_id')).\
-                update(option_id=spec.get('option_id'))
+        from django.db import transaction
+        with transaction.atomic():
+            # 开启事务
+            save_point = transaction.savepoint()
+            try:
+                # 2.根新sku数据
+                super().update(instance, validated_data)
+                # 3.更新规格和和规格选项
+                for spec in specs:
+                    SKUSpecification.objects.filter(sku=instance,
+                                                    spec_id=spec.get('spec_id')).\
+                        update(option_id=spec.get('option_id'))
+            except Exception:
+                # 事务的回滚点
+                transaction.savepoint_rollback(save_point)
+            else:
+                # 事务的提交点
+                transaction.savepoint_commit(save_point)
         return instance
 
 
