@@ -1,14 +1,70 @@
 from apps.goods.models import SKU, SPUSpecification, SpecificationOption
 from rest_framework.serializers import ModelSerializer
-from apps.goods.models import GoodsCategory
+from apps.goods.models import GoodsCategory, SKUSpecification
+from rest_framework import serializers
+
+
+class SKUSpecificationModelSerializer(ModelSerializer):
+    spec_id = serializers.IntegerField()
+    option_id = serializers.IntegerField()
+
+    class Meta:
+        model = SKUSpecification
+        fields = ['spec_id', 'option_id']
 
 
 class SKUModelSerializer(ModelSerializer):
+    """
+    Q1.外键中spu和category的数据前端是以 category_id和spu_id的形式传递的所以我们的序列化器要改变
+        spu_id=serializers.IntegerField()
+        category_id=serializers.IntegerField()
+    Q2.我们通过添加spu_id和category_id能接收前端的数据,
+        但是并没有改变系统自动生成的spu和category 这2个字段必传的选项
+        如何去解决呢???
+        ①改为required=False
+        ❷为了配合查询数据的展示我们重写spu和category这2个字段
+            spu=serializers.StringRelatedField()
+            category=serializers.StringRelatedField()
+            新的疑问!!!默认的字段是 required=True
+            StringRelatedField本质是什么???
+            本质是获取关联模型的__str__里的数据
+    Q3.sku的规格和规格选项没有保存以及问题分析
+        validated data其实是等于 我们序列化器通过字段验证的数据
+        验证数据其实是等于我们序列化器通过字段验证的数据
+        当前我们在序列化器中并没有定义specs 所以validated data 里没有specs
+        当前我们在序列化器中并没有定义规范所以验证数据里没有规范
+        我们想要获取specs 有至少2种方法
+        我们想要获取规范有至少2种方法
+        1.添加specs字段
+        1。添加规范字段
+        2.通过断点我们发现 self. context[ 'request'] 可以获取当前的请求对象。
+        2。通过断点我们发现Self.上下文[‘请求’]可以获取当前的请求对象。
+    Q4,默认情况下，嵌套串行器是只读的。如果要支持对嵌套序列化器字段的写操作，
+        则需要创建create()和/或update()方法，以明确指定应如何保存子关系。
+    """
+    spu_id = serializers.IntegerField()
+    category_id = serializers.IntegerField()
+
+    spu = serializers.StringRelatedField(required=False)
+    # 本质是获取关联模型的__str__里的数据
+    category = serializers.StringRelatedField()
+
+    specs = SKUSpecificationModelSerializer(many=True)
 
     class Meta:
         model = SKU
         fields = '__all__'
 
+    def create(self, validated_data):
+        # 保存sku和sku规格。规格选项
+        # 1.把规格和规格选项单独获取出来
+        specs = validated_data.pop('specs')
+        # 2.先保存sku数据
+        sku = SKU.objects.create(**validated_data)
+        # 3.对规格和规格选项进行遍历保存
+        for spec in specs:
+            SKUSpecification.objects.create(sku=sku, **spec)
+        return sku
 
 # 三级分类
 class SKUCategorySerializer(ModelSerializer):
