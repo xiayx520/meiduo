@@ -19,6 +19,8 @@ urlpatterns = [
     path('goods/simple/', sku.SPUListAPIView.as_view()),
     # SPU商品规格信息
     path('goods/<spu_id>/specs/', sku.SPUSpecAPIView.as_view()),
+    # 权限中获取contenttype数据
+    path('permission/content_types/', permissions.ContentTypeAPIView.as_view()),
 
 ]
 
