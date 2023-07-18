@@ -26,3 +26,10 @@ class GropModelViewSet(ModelViewSet):
     serializer_class = GropModelSerializer
     pagination_class = PageNum
 
+
+# 组新增权限数据的获取
+class GropPermissionListAPIView(ListAPIView):
+    queryset = Permission.objects.all()
+    serializer_class = PermissionModelSerializer
+
+

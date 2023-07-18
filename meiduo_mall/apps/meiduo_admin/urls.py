@@ -21,6 +21,8 @@ urlpatterns = [
     path('goods/<spu_id>/specs/', sku.SPUSpecAPIView.as_view()),
     # 权限中获取contenttype数据
     path('permission/content_types/', permissions.ContentTypeAPIView.as_view()),
+    # 组中获取权限列表数据
+    path('permission/simple/', permissions.GropPermissionListAPIView.as_view()),
 
 ]
 
