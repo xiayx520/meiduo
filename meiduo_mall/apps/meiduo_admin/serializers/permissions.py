@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import Permission, Group
 
 
 # 权限
@@ -18,3 +18,10 @@ class ContentTypeModelSerializer(serializers.ModelSerializer):
     class Meta:
         model = ContentType
         fields = ['name', 'id']
+
+
+class GropModelSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Group
+        fields = '__all__'

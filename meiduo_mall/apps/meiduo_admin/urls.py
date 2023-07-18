@@ -38,5 +38,8 @@ router.register('skus', sku.SKUModelViewSet, basename='skus')
 # ----------------------权限-----------------
 router.register('permission/perms', permissions.PermissionModelView, basename='perms')
 
+# ----------------------组-----------------
+router.register('permission/groups', permissions.GropModelViewSet, basename='groups')
+
 # 将生成的路由加到urlpatterns
 urlpatterns += router.urls

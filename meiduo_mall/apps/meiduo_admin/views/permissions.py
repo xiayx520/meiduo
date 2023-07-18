@@ -1,7 +1,8 @@
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import Permission, Group
 from rest_framework.viewsets import ModelViewSet
 from apps.meiduo_admin.utils import PageNum
-from apps.meiduo_admin.serializers.permissions import PermissionModelSerializer, ContentTypeModelSerializer
+from apps.meiduo_admin.serializers.permissions import PermissionModelSerializer, \
+    ContentTypeModelSerializer, GropModelSerializer
 
 
 # 权限
@@ -18,3 +19,10 @@ from rest_framework.generics import ListAPIView
 class ContentTypeAPIView(ListAPIView):
     queryset = ContentType.objects.all()
     serializer_class = ContentTypeModelSerializer
+
+
+class GropModelViewSet(ModelViewSet):
+    queryset = Group.objects.all()
+    serializer_class = GropModelSerializer
+    pagination_class = PageNum
+
