@@ -61,3 +61,18 @@ class SPUSpecAPIView(APIView):
         serializer = SpecsModelSerializer(specs, many=True)
         return Response(serializer.data)
 
+
+from apps.orders.models import OrderInfo, OrderGoods
+from apps.meiduo_admin.serializers.sku import OrderInfoModelSerializer
+
+
+class OrderInfoListAPIView(ListAPIView):
+    def get_queryset(self):
+        keyword = self.request.query_params.get('keyword')
+        if keyword == '' or keyword is None:
+            return OrderInfo.objects.all()
+        else:
+            return OrderInfo.objects.filter(order_id__contains=keyword)
+    serializer_class = OrderInfoModelSerializer
+    pagination_class = PageNum
+

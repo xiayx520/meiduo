@@ -134,3 +134,13 @@ class SpecsModelSerializer(ModelSerializer):
     class Meta:
         model = SPUSpecification
         fields = ['name', 'id', 'options']
+
+
+from apps.orders.models import OrderInfo, OrderGoods
+
+
+class OrderInfoModelSerializer(ModelSerializer):
+
+    class Meta:
+        model = OrderInfo
+        fields = ['order_id', 'create_time']

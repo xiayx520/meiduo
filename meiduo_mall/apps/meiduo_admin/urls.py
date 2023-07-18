@@ -27,6 +27,8 @@ urlpatterns = [
     path('permission/simple/', permissions.GropPermissionListAPIView.as_view()),
     # 获取所有组
     path('permission/groups/simple/', permissions.AdminSimpleListAPIView.as_view()),
+    # 订单数据
+    path('orders/', sku.OrderInfoListAPIView.as_view()),
 
 ]
 
