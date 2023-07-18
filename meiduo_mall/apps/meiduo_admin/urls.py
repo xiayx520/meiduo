@@ -23,6 +23,8 @@ urlpatterns = [
     path('permission/content_types/', permissions.ContentTypeAPIView.as_view()),
     # 组中获取权限列表数据
     path('permission/simple/', permissions.GropPermissionListAPIView.as_view()),
+    # 获取所有组
+    path('permission/groups/simple/', permissions.AdminSimpleListAPIView.as_view()),
 
 ]
 

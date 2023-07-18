@@ -44,3 +44,7 @@ class AdminUserModelViewSet(ModelViewSet):
     pagination_class = PageNum
 
 
+# 获取所有组
+class AdminSimpleListAPIView(ListAPIView):
+    queryset = Group.objects.all()
+    serializer_class = GropModelSerializer
