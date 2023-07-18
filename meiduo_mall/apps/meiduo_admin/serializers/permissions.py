@@ -25,3 +25,13 @@ class GropModelSerializer(serializers.ModelSerializer):
     class Meta:
         model = Group
         fields = '__all__'
+
+
+from apps.users.models import User
+
+
+class AdminModelSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'mobile', 'email']

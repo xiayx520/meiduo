@@ -43,5 +43,8 @@ router.register('permission/perms', permissions.PermissionModelView, basename='p
 # ----------------------组-----------------
 router.register('permission/groups', permissions.GropModelViewSet, basename='groups')
 
+# ----------------------管理员管理-----------------
+router.register('permission/admins', permissions.AdminUserModelViewSet, basename='admins')
+
 # 将生成的路由加到urlpatterns
 urlpatterns += router.urls

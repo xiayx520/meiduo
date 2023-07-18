@@ -33,3 +33,14 @@ class GropPermissionListAPIView(ListAPIView):
     serializer_class = PermissionModelSerializer
 
 
+# 管理员管理
+from apps.users.models import User
+from apps.meiduo_admin.serializers.permissions import AdminModelSerializer
+
+
+class AdminUserModelViewSet(ModelViewSet):
+    queryset = User.objects.filter(is_staff=True)
+    serializer_class = AdminModelSerializer
+    pagination_class = PageNum
+
+
