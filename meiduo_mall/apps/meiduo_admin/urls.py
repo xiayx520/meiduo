@@ -8,6 +8,8 @@ urlpatterns = [
     path('authorizations/', meiduo_token),
     path('statistical/day_active/', home.UserDailyActiveCountView.as_view()),
     path('statistical/day_orders/', home.UserDailyOrderCountView.as_view()),
+    path('statistical/total_count/', home.UserTotalCountView.as_view()),
+    path('statistical/day_increment/', home.UserDayIncrementView.as_view()),
 
     # user
     path('users/', user.UserAPIView.as_view()),

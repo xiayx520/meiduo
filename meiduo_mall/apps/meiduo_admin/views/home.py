@@ -32,3 +32,23 @@ class UserDailyOrderCountView(APIView):
             "count": count,
             "date": today
         })
+
+
+class UserTotalCountView(APIView):
+    def get(self, request):
+        count = User.objects.all().count()
+        today = date.today()
+        return Response({
+            "count": count,
+            "date": today
+        })
+
+
+class UserDayIncrementView(APIView):
+    def get(self, request):
+        today = date.today()
+        count = User.objects.filter(date_joined__gte=today).count()
+        return Response({
+            "count": count,
+            "date": today
+        })
