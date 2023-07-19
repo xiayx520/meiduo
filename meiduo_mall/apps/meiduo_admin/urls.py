@@ -35,6 +35,8 @@ urlpatterns = [
     path('orders/<order_id>/status/', sku.OrderUpdateView.as_view()),
     # 获取品牌信息
     path('goods/brands/simple/', sku.SPUBrandListView.as_view()),
+    # 获取一级分类信息
+    path('goods/channel/categories/', sku.SPUCategoryListView.as_view()),
 
 ]
 

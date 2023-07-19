@@ -194,3 +194,13 @@ class SPUBrandModelSerializer(ModelSerializer):
     class Meta:
         model = Brand
         fields = ['id', 'name']
+
+
+from apps.goods.models import GoodsCategory
+
+
+class SPUCategoryModelSerializer(ModelSerializer):
+
+    class Meta:
+        model = GoodsCategory
+        fields = ['id', 'name']

@@ -114,3 +114,12 @@ from apps.goods.models import Brand
 class SPUBrandListView(ListAPIView):
     queryset = Brand.objects.all()
     serializer_class = SPUBrandModelSerializer
+
+
+from apps.goods.models import GoodsCategory
+from apps.meiduo_admin.serializers.sku import SPUCategoryModelSerializer
+
+
+class SPUCategoryListView(ListAPIView):
+    queryset = GoodsCategory.objects.filter(parent_id=None)
+    serializer_class = SPUCategoryModelSerializer
