@@ -76,3 +76,10 @@ class OrderInfoListAPIView(ListAPIView):
     serializer_class = OrderInfoModelSerializer
     pagination_class = PageNum
 
+
+class OrderInfoAPIView(APIView):
+    def get(self, request, order_id):
+        order = OrderInfo.objects.get(order_id=order_id)
+        serializer = OrderInfoModelSerializer(order)
+        return Response(serializer.data)
+

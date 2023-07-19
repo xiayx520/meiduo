@@ -139,8 +139,32 @@ class SpecsModelSerializer(ModelSerializer):
 from apps.orders.models import OrderInfo, OrderGoods
 
 
+class SKUSerializer(ModelSerializer):
+    default_image = serializers.ImageField()
+    default_image_url = default_image
+
+    class Meta:
+        model = SKU
+        fields = ['name', 'default_image', 'default_image_url']
+
+
+class OrderGoodsModelSerializer(ModelSerializer):
+    sku = SKUSerializer()
+
+    class Meta:
+        model = OrderGoods
+        fields = ['count', 'price', 'sku']
+
+
 class OrderInfoModelSerializer(ModelSerializer):
+    skus = OrderGoodsModelSerializer(many=True)
+    user = serializers.StringRelatedField()
+    order_id = serializers.CharField()
 
     class Meta:
         model = OrderInfo
-        fields = ['order_id', 'create_time']
+        fields = ['order_id', 'user', 'total_count', 'total_amount',
+                  'freight', 'pay_method', 'status',
+                  'create_time', 'skus']
+
+

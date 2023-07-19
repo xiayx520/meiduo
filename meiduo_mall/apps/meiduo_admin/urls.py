@@ -29,6 +29,8 @@ urlpatterns = [
     path('permission/groups/simple/', permissions.AdminSimpleListAPIView.as_view()),
     # 订单数据
     path('orders/', sku.OrderInfoListAPIView.as_view()),
+    # 订单详细数据
+    path('orders/<order_id>/', sku.OrderInfoAPIView.as_view()),
 
 ]
 

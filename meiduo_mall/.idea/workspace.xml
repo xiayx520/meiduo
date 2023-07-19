@@ -251,12 +251,13 @@
           <line>18</line>
           <option name="timeStamp" value="90" />
         </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/apps/meiduo_admin/views/sku.py</url>
-          <line>69</line>
-          <option name="timeStamp" value="93" />
-        </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
+    <watches-manager>
+      <configuration name="PythonConfigurationType">
+        <watch expression="serializer.data" language="Python" />
+        <watch expression="serializer" language="Python" />
+      </configuration>
+    </watches-manager>
   </component>
 </project>
