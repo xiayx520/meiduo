@@ -31,6 +31,8 @@ urlpatterns = [
     path('orders/', sku.OrderInfoListAPIView.as_view()),
     # 订单详细数据
     path('orders/<order_id>/', sku.OrderInfoAPIView.as_view()),
+    # 更新订单表状态数据
+    path('orders/<order_id>/status/', sku.OrderUpdateView.as_view()),
 
 ]
 

@@ -83,3 +83,15 @@ class OrderInfoAPIView(APIView):
         serializer = OrderInfoModelSerializer(order)
         return Response(serializer.data)
 
+
+from apps.meiduo_admin.serializers.sku import OrderUpdateSerializer
+
+
+class OrderUpdateView(APIView):
+    def put(self, request, order_id):
+        status = request.data.get('status')
+        order = OrderInfo.objects.get(order_id=order_id)
+        order.status = status
+        order.save()
+        serializer = OrderUpdateSerializer(order)
+        return Response(serializer.data)

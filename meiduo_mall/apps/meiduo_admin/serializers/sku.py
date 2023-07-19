@@ -168,3 +168,10 @@ class OrderInfoModelSerializer(ModelSerializer):
                   'create_time', 'skus']
 
 
+class OrderUpdateSerializer(ModelSerializer):
+
+    class Meta:
+        model = OrderInfo
+        fields = ['order_id', 'status']
+
+
