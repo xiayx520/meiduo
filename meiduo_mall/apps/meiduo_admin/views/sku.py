@@ -98,10 +98,19 @@ class OrderUpdateView(APIView):
 
 
 from apps.goods.models import SPU
-from apps.meiduo_admin.serializers.sku import SPUListModelSerializer
+from apps.meiduo_admin.serializers.sku import SPUListModelSerializer, SPUBrandModelSerializer
 
 
 class SPUModelViewSet(ModelViewSet):
     queryset = SPU.objects.all()
     serializer_class = SPUListModelSerializer
     pagination_class = PageNum
+
+
+from apps.meiduo_admin.serializers.sku import SPUBrandModelSerializer
+from apps.goods.models import Brand
+
+
+class SPUBrandListView(ListAPIView):
+    queryset = Brand.objects.all()
+    serializer_class = SPUBrandModelSerializer

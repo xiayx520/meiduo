@@ -184,3 +184,13 @@ class SPUListModelSerializer(ModelSerializer):
     class Meta:
         model = SPU
         fields = '__all__'
+
+
+from apps.goods.models import Brand
+
+
+class SPUBrandModelSerializer(ModelSerializer):
+
+    class Meta:
+        model = Brand
+        fields = ['id', 'name']

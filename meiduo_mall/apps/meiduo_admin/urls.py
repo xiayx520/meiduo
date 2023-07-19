@@ -33,6 +33,8 @@ urlpatterns = [
     path('orders/<order_id>/', sku.OrderInfoAPIView.as_view()),
     # 更新订单表状态数据
     path('orders/<order_id>/status/', sku.OrderUpdateView.as_view()),
+    # 获取品牌信息
+    path('goods/brands/simple/', sku.SPUBrandListView.as_view()),
 
 ]
 
