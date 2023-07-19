@@ -123,3 +123,10 @@ from apps.meiduo_admin.serializers.sku import SPUCategoryModelSerializer
 class SPUCategoryListView(ListAPIView):
     queryset = GoodsCategory.objects.filter(parent_id=None)
     serializer_class = SPUCategoryModelSerializer
+
+
+class SPUCategoriesView(ListAPIView):
+    def get(self, request, category_id):
+        categories = GoodsCategory.objects.filter(parent_id=category_id)
+        serializer = SPUCategoryModelSerializer(categories, many=True)
+        return Response(serializer.data)
