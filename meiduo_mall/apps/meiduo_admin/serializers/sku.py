@@ -175,3 +175,12 @@ class OrderUpdateSerializer(ModelSerializer):
         fields = ['order_id', 'status']
 
 
+class SPUListModelSerializer(ModelSerializer):
+    brand = serializers.StringRelatedField()
+    brand_id = serializers.IntegerField()
+    category1_id = serializers.IntegerField()
+    category2_id = serializers.IntegerField()
+    category3_id = serializers.IntegerField()
+    class Meta:
+        model = SPU
+        fields = '__all__'

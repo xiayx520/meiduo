@@ -56,5 +56,8 @@ router.register('permission/groups', permissions.GropModelViewSet, basename='gro
 # ----------------------管理员管理-----------------
 router.register('permission/admins', permissions.AdminUserModelViewSet, basename='admins')
 
+# SPU表列表数据管理
+router.register('goods', sku.SPUModelViewSet, basename='spus')
+
 # 将生成的路由加到urlpatterns
 urlpatterns += router.urls
