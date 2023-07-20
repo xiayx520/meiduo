@@ -43,6 +43,8 @@ urlpatterns = [
     path('goods/<pk>/', sku.SPUUpdateView.as_view()),
     # 获取选项表管理的规格信息
     path('goods/specs/simple/', sku.SPUSpecListView.as_view()),
+    # 更新规格选项表数据
+    path('specs/options/<pk>/', sku.SPUOptionsUpdateView.as_view()),
 
 ]
 

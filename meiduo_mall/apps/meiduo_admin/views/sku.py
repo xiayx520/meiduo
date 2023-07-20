@@ -155,3 +155,9 @@ from apps.meiduo_admin.serializers.sku import SPUSpecListModelSerializer
 class SPUSpecListView(ListAPIView):
     queryset = SPUSpecification.objects.all()
     serializer_class = SPUSpecListModelSerializer
+
+
+class SPUOptionsUpdateView(RetrieveUpdateAPIView):
+    queryset = SpecificationOption.objects.all()
+    serializer_class = SPUOptionsModelSerializer
+
