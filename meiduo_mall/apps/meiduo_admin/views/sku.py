@@ -149,3 +149,9 @@ class SPUOptionsModelViewSet(ModelViewSet):
     pagination_class = PageNum
 
 
+from apps.meiduo_admin.serializers.sku import SPUSpecListModelSerializer
+
+
+class SPUSpecListView(ListAPIView):
+    queryset = SPUSpecification.objects.all()
+    serializer_class = SPUSpecListModelSerializer

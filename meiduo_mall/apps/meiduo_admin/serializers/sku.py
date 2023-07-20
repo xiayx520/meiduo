@@ -216,3 +216,11 @@ class SPUOptionsModelSerializer(ModelSerializer):
     class Meta:
         model = SpecificationOption
         fields = ['id', 'value', 'spec', 'spec_id']
+
+
+class SPUSpecListModelSerializer(ModelSerializer):
+
+    class Meta:
+        model = SPUSpecification
+        fields = ['id', 'name']
+
