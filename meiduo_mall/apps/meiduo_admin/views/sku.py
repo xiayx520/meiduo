@@ -132,10 +132,10 @@ class SPUCategoriesView(ListAPIView):
         return Response(serializer.data)
 
 
-from rest_framework.generics import RetrieveUpdateAPIView
+from rest_framework.generics import RetrieveUpdateAPIView, RetrieveDestroyAPIView
 
 
-class SPUUpdateView(RetrieveUpdateAPIView):
+class SPUUpdateView(RetrieveUpdateAPIView, RetrieveDestroyAPIView):
     queryset = SPU.objects.all()
     serializer_class = SPUListModelSerializer
 
@@ -157,7 +157,7 @@ class SPUSpecListView(ListAPIView):
     serializer_class = SPUSpecListModelSerializer
 
 
-class SPUOptionsUpdateView(RetrieveUpdateAPIView):
+class SPUOptionsUpdateView(RetrieveUpdateAPIView, RetrieveDestroyAPIView):
     queryset = SpecificationOption.objects.all()
     serializer_class = SPUOptionsModelSerializer
 
