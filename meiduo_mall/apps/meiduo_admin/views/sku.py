@@ -138,3 +138,14 @@ from rest_framework.generics import RetrieveUpdateAPIView
 class SPUUpdateView(RetrieveUpdateAPIView):
     queryset = SPU.objects.all()
     serializer_class = SPUListModelSerializer
+
+
+from apps.meiduo_admin.serializers.sku import SPUOptionsModelSerializer
+
+
+class SPUOptionsModelViewSet(ModelViewSet):
+    queryset = SpecificationOption.objects.all()
+    serializer_class = SPUOptionsModelSerializer
+    pagination_class = PageNum
+
+

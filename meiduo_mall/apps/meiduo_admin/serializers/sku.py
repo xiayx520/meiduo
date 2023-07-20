@@ -207,3 +207,12 @@ class SPUCategoryModelSerializer(ModelSerializer):
     class Meta:
         model = GoodsCategory
         fields = ['id', 'name']
+
+
+class SPUOptionsModelSerializer(ModelSerializer):
+    spec_id = serializers.IntegerField()
+    spec = serializers.StringRelatedField()
+
+    class Meta:
+        model = SpecificationOption
+        fields = ['id', 'value', 'spec', 'spec_id']
