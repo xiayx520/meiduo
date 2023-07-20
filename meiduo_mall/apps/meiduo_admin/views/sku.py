@@ -130,3 +130,11 @@ class SPUCategoriesView(ListAPIView):
         categories = GoodsCategory.objects.filter(parent_id=category_id)
         serializer = SPUCategoryModelSerializer(categories, many=True)
         return Response(serializer.data)
+
+
+from rest_framework.generics import RetrieveUpdateAPIView
+
+
+class SPUUpdateView(RetrieveUpdateAPIView):
+    queryset = SPU.objects.all()
+    serializer_class = SPUListModelSerializer

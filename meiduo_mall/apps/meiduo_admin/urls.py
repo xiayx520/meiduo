@@ -39,6 +39,8 @@ urlpatterns = [
     path('goods/channel/categories/', sku.SPUCategoryListView.as_view()),
     # 获取二级和三级分类
     path('goods/channel/categories/<category_id>/', sku.SPUCategoriesView.as_view()),
+    # 更新SKU表数据
+    path('goods/<pk>/', sku.SPUUpdateView.as_view()),
 
 ]
 
