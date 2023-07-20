@@ -181,9 +181,12 @@ class SPUListModelSerializer(ModelSerializer):
     category1_id = serializers.IntegerField()
     category2_id = serializers.IntegerField()
     category3_id = serializers.IntegerField()
+
     class Meta:
         model = SPU
-        fields = '__all__'
+        fields = ["id", "name", "brand", "brand_id",
+                  "category1_id", "category2_id", "category3_id",
+                  "sales", "comments", "desc_detail", "desc_pack", "desc_service"]
 
 
 from apps.goods.models import Brand
