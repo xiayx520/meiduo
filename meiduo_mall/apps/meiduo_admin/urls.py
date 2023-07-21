@@ -39,6 +39,11 @@ urlpatterns = [
     path('goods/channel/categories/', sku.SPUCategoryListView.as_view()),
     # 获取二级和三级分类
     path('goods/channel/categories/<category_id>/', sku.SPUCategoriesView.as_view()),
+    path('goods/specs/', sku.GoodsSpecsViewSet.as_view({'get': 'list', 'post': 'create'}),
+         name='specs-list'),
+    path('goods/specs/<int:pk>/',
+         sku.GoodsSpecsViewSet.as_view({'get': 'retrieve', 'put': 'update', 'delete': 'destroy'}),
+         name='specs-detail'),
     # 更新SKU表数据
     path('goods/<pk>/', sku.SPUUpdateView.as_view()),
     # 获取选项表管理的规格信息

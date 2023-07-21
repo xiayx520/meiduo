@@ -161,3 +161,11 @@ class SPUOptionsUpdateView(RetrieveUpdateAPIView, RetrieveDestroyAPIView):
     queryset = SpecificationOption.objects.all()
     serializer_class = SPUOptionsModelSerializer
 
+
+from apps.meiduo_admin.serializers.sku import GoodsSpecsSerializer
+
+
+class GoodsSpecsViewSet(ModelViewSet):
+    queryset = SPUSpecification.objects.all()
+    serializer_class = GoodsSpecsSerializer
+    pagination_class = PageNum

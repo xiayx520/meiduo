@@ -224,3 +224,12 @@ class SPUSpecListModelSerializer(ModelSerializer):
         model = SPUSpecification
         fields = ['id', 'name']
 
+
+class GoodsSpecsSerializer(ModelSerializer):
+    spu_id = serializers.IntegerField()
+    spu = serializers.StringRelatedField()
+
+    class Meta:
+        model = SPUSpecification
+        fields = ['id', 'name', 'spu', 'spu_id']
+
