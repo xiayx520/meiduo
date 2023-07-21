@@ -27,6 +27,12 @@ urlpatterns = [
     path('permission/simple/', permissions.GropPermissionListAPIView.as_view()),
     # 获取所有组
     path('permission/groups/simple/', permissions.AdminSimpleListAPIView.as_view()),
+    # 品牌管理
+    path('goods/brands/', sku.GoodsBrandsModelViewSet.as_view({'get': 'list', 'post': 'create'}),
+         name='specs-list'),
+    path('goods/brands/<int:pk>/',
+         sku.GoodsBrandsModelViewSet.as_view({'get': 'retrieve', 'put': 'update', 'delete': 'destroy'}),
+         name='specs-detail'),
     # 订单数据
     path('orders/', sku.OrderInfoListAPIView.as_view()),
     # 订单详细数据
@@ -39,11 +45,13 @@ urlpatterns = [
     path('goods/channel/categories/', sku.SPUCategoryListView.as_view()),
     # 获取二级和三级分类
     path('goods/channel/categories/<category_id>/', sku.SPUCategoriesView.as_view()),
+    # 规格表管理
     path('goods/specs/', sku.GoodsSpecsViewSet.as_view({'get': 'list', 'post': 'create'}),
          name='specs-list'),
     path('goods/specs/<int:pk>/',
          sku.GoodsSpecsViewSet.as_view({'get': 'retrieve', 'put': 'update', 'delete': 'destroy'}),
          name='specs-detail'),
+
     # 更新SKU表数据
     path('goods/<pk>/', sku.SPUUpdateView.as_view()),
     # 获取选项表管理的规格信息

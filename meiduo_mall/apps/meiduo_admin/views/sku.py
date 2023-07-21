@@ -169,3 +169,13 @@ class GoodsSpecsViewSet(ModelViewSet):
     queryset = SPUSpecification.objects.all()
     serializer_class = GoodsSpecsSerializer
     pagination_class = PageNum
+
+
+from apps.meiduo_admin.serializers.sku import GoodsBrandsModelSerializer
+
+
+class GoodsBrandsModelViewSet(ModelViewSet):
+    queryset = Brand.objects.all()
+    serializer_class = GoodsBrandsModelSerializer
+    pagination_class = PageNum
+

@@ -233,3 +233,55 @@ class GoodsSpecsSerializer(ModelSerializer):
         model = SPUSpecification
         fields = ['id', 'name', 'spu', 'spu_id']
 
+
+class GoodsBrandsModelSerializer(ModelSerializer):
+
+    class Meta:
+        model = Brand
+        fields = [ "id", "name", "logo", "first_letter"]
+
+    def update(self, instance, validated_data):
+        """
+        # 1.创建Fdfs客户端
+        # 2.上传图片
+        # 3.根据上传结果进行判断，获取新图片的file id
+        # 4.更新模型的logo数据
+        """
+        # 获取图片二进制流
+        image_data = validated_data.get('logo').read()
+        # 1.创建Fdfs客户端
+        from fdfs_client.client import Fdfs_client
+        client = Fdfs_client('utils/fastdfs/client.conf')
+        # 2.上传图片
+        result = client.upload_by_buffer(image_data)
+        # 3.根据上传结果进行判断，获取新图片的file id
+        if result['Status'] != 'Upload successed.':
+            raise serializers.ValidationError('图片上传失败')
+        file_id = result.get('Remote file_id')
+        # 4.更新模型的logo数据
+        instance.name = validated_data.get('name', instance.name)
+        instance.logo = file_id
+        instance.first_letter = validated_data.get('first_letter', instance.first_letter)
+        instance.save()
+        return instance
+
+    def create(self, validated_data):
+        """
+        1.创建Fdfs客户端
+        2.上传图片
+        3.根据上传结果进行判断，获取新图片的file id
+        4.创建模型的logo数据
+        """
+        image_data = validated_data.get('logo').read()
+        from fdfs_client.client import Fdfs_client
+        client = Fdfs_client('utils/fastdfs/client.conf')
+        result = client.upload_by_buffer(image_data)
+        if result['Status'] != 'Upload successed.':
+            raise serializers.ValidationError('图片上传失败')
+        file_id = result.get('Remote file_id')
+        brand = Brand.objects.create(
+            name=validated_data.get('name'),
+            logo=file_id,
+            first_letter=validated_data.get('first_letter')
+        )
+        return brand
