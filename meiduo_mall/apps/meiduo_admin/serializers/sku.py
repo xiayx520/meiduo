@@ -285,3 +285,36 @@ class GoodsBrandsModelSerializer(ModelSerializer):
             first_letter=validated_data.get('first_letter')
         )
         return brand
+
+
+from apps.goods.models import GoodsChannel
+
+
+class GoodsChannelsModelSerializer(ModelSerializer):
+    group_id = serializers.IntegerField()
+    group = serializers.StringRelatedField()
+    category_id = serializers.IntegerField()
+    category = serializers.StringRelatedField()
+
+    class Meta:
+        model = GoodsChannel
+        fields = ['id', 'group_id', 'group',
+                  'category_id', 'category', 'url', 'sequence']
+
+
+from apps.goods.models import GoodsChannelGroup
+
+
+class GoodsChannelTypesListSerializer(ModelSerializer):
+
+    class Meta:
+        model = GoodsChannelGroup
+        fields = ['id', 'name']
+
+
+class GoodsCategoriesListSerializer(ModelSerializer):
+
+    class Meta:
+        model = GoodsCategory
+        fields = ['id', 'name']
+

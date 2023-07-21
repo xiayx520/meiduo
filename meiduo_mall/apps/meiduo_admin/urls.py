@@ -29,10 +29,20 @@ urlpatterns = [
     path('permission/groups/simple/', permissions.AdminSimpleListAPIView.as_view()),
     # 品牌管理
     path('goods/brands/', sku.GoodsBrandsModelViewSet.as_view({'get': 'list', 'post': 'create'}),
-         name='specs-list'),
+         name='brands-list'),
     path('goods/brands/<int:pk>/',
          sku.GoodsBrandsModelViewSet.as_view({'get': 'retrieve', 'put': 'update', 'delete': 'destroy'}),
-         name='specs-detail'),
+         name='brands-detail'),
+    # 频道管理
+    path('goods/categories/', sku.GoodsCategoriesListAPIView.as_view()),
+    path('goods/channel_types/', sku.GoodsChannelTypesListAPIView.as_view()),
+
+    # 频道管理
+    path('goods/channels/', sku.GoodsChannelsModelViewSet.as_view({'get': 'list', 'post': 'create'}),
+         name='channels-list'),
+    path('goods/channels/<int:pk>/',
+         sku.GoodsChannelsModelViewSet.as_view({'get': 'retrieve', 'put': 'update', 'delete': 'destroy'}),
+         name='channels-detail'),
     # 订单数据
     path('orders/', sku.OrderInfoListAPIView.as_view()),
     # 订单详细数据

@@ -179,3 +179,26 @@ class GoodsBrandsModelViewSet(ModelViewSet):
     serializer_class = GoodsBrandsModelSerializer
     pagination_class = PageNum
 
+
+from apps.goods.models import GoodsChannel
+from apps.meiduo_admin.serializers.sku import GoodsChannelsModelSerializer
+
+
+class GoodsChannelsModelViewSet(ModelViewSet):
+    queryset = GoodsChannel.objects.all()
+    serializer_class = GoodsChannelsModelSerializer
+    pagination_class = PageNum
+
+
+from apps.goods.models import GoodsChannelGroup
+from apps.meiduo_admin.serializers.sku import GoodsChannelTypesListSerializer, GoodsCategoriesListSerializer
+
+
+class GoodsChannelTypesListAPIView(ListAPIView):
+    queryset = GoodsChannelGroup.objects.all()
+    serializer_class = GoodsChannelTypesListSerializer
+
+
+class GoodsCategoriesListAPIView(ListAPIView):
+    queryset = GoodsCategory.objects.all()
+    serializer_class = GoodsCategoriesListSerializer
